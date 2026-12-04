@@ -203,8 +203,9 @@ class IncomeScenarios:
 
     def open_default(self, case: Case, event_key: str) -> dict:
         ledger, _ = self.workflow.store.read()
-        if ledger.income_draft and ledger.income_draft.case_id == case.id:
-            return self.current(ledger.cases[case.id], ledger.income_draft)
+        draft = self.workflow.active_income(ledger, case.requester_alias)
+        if draft and draft.case_id == case.id:
+            return self.current(ledger.cases[case.id], draft)
         return self.begin(case, available_rows(case)[0], event_key)
 
     def begin(self, case: Case, row: int, event_key: str) -> dict:
@@ -221,11 +222,11 @@ class IncomeScenarios:
                             period=period, baseline=baseline, factors=suggested_factors(case.question or "", currency, baseline),
                             input_events={event_key})
         with self.workflow.store.change() as change:
-            existing = change.ledger.income_draft
+            existing = self.workflow.active_income(change.ledger, case.requester_alias)
             if existing is not None and event_key in existing.input_events:
                 entry = change.ledger.cases[existing.case_id]
                 return self.current(entry, existing)
-            change.ledger.income_draft = draft
+            self.workflow.set_income(change.ledger, case.requester_alias, draft)
             entry = change.ledger.cases[case.id]
             self.workflow.record(change, entry, "income_factors_opened", "A", f"理專就 {draft.affected_line} 開始確認四個因子。")
         return factor_prompt(case, draft)
@@ -238,10 +239,11 @@ class IncomeScenarios:
         return factor_prompt(case, draft)
 
     def advance(self, event_key: str, *, manual: str | None = None, case_id: str | None = None, stage: int | None = None,
-                draft_key: str | None = None) -> dict:
+                draft_key: str | None = None, requester_alias: str | None = None) -> dict:
         with self.workflow.store.change() as change:
             ledger = change.ledger
-            draft = ledger.income_draft
+            owner = ledger.cases[case_id].requester_alias if case_id is not None else requester_alias
+            draft = self.workflow.active_income(ledger, owner)
             if draft is None or (case_id is not None and draft.case_id != case_id):
                 return say("先從研究確認卡點「試算損益表」，再選要調整的業務。")
             case = ledger.cases[draft.case_id]
@@ -271,12 +273,14 @@ class IncomeScenarios:
     def review_action(self, operation: str, case_id: str, draft_key: str, index: int | None, event_key: str) -> dict | None:
         with self.workflow.store.change() as change:
             ledger = change.ledger
+            case = ledger.cases[case_id]
             if target := ledger.income_requests.get(event_key):
+                if target != case_id:
+                    raise WorkflowError(404, "找不到這件研究。")
                 return income_result(ledger.cases[target], event_key, self.links, draft_key=draft_key)
-            draft = ledger.income_draft
+            draft = self.workflow.active_income(ledger, case.requester_alias)
             if draft is None or draft.case_id != case_id or draft.key != draft_key:
                 raise WorkflowError(409, "請使用最新的假設確認卡。")
-            case = ledger.cases[case_id]
             if event_key in draft.input_events:
                 return self.current(case, draft)
             if operation == "income_prev":
@@ -329,6 +333,6 @@ class IncomeScenarios:
 
     def locked_view(self, case: Case, scenario_id: str) -> dict:
         ledger, _ = self.workflow.store.read()
-        draft = ledger.income_draft
+        draft = self.workflow.active_income(ledger, case.requester_alias)
         key = draft.key if draft and draft.case_id == case.id and draft.finished_key == scenario_id else None
         return income_result(case, scenario_id, self.links, draft_key=key)

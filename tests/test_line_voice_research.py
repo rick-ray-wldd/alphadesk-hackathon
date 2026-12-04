@@ -2,6 +2,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from threading import Event
 from time import monotonic, sleep
 import unittest
 from unittest.mock import Mock, patch
@@ -17,7 +18,7 @@ from line_advisor.open_research import OpenResearch
 from line_advisor.research_model import RecordedResearchModel
 from line_advisor.segment_focus import demo_focus
 from line_advisor.transport import LineGateway, RecordedGateway, signature
-from line_advisor.voice_research import DEMO_AUDIO, DEMO_AUDIO_ID, checked_summary, demo_download
+from line_advisor.voice_research import DEMO_AUDIO, DEMO_AUDIO_ID, VoiceResearch, checked_summary, demo_download
 
 
 def button(card, label):
@@ -134,7 +135,8 @@ class VoiceResearchTest(unittest.TestCase):
                      patch("line_advisor.voice_research.DEMO_AUDIO_ID", str(index + 1)):
                     start = len(gateway.replies)
                     transcribe.return_value = Transcription(transcript, "test-local")
-                    post_event(client, event, str(index + 1)).raise_for_status()
+                    user_id = OFFLINE_ACTOR if index < 2 else "U" + "1" * 32
+                    post_event(client, event, str(index + 1), user_id=user_id).raise_for_status()
                     replies = gateway.replies[start:]
                     self.assertIn(transcript, str(replies[0]))
                     self.assertIn("未送外部模型", str(replies[0]))
@@ -150,6 +152,41 @@ class VoiceResearchTest(unittest.TestCase):
         model.complete.assert_not_called()
         self.assertEqual(transcribe.call_count, len(transcripts))
         self.assertFalse(gateway.pushes)
+
+    def test_live_voice_status_belongs_to_the_original_friend(self):
+        gateway = RecordedGateway(push_enabled=False)
+        database = Path(self.enterContext(TemporaryDirectory())) / "live-voice-owner.sqlite"
+        model = Mock(spec=RecordedResearchModel)
+        allow = Event()
+        owner, stranger = "U" + "1" * 32, "U" + "2" * 32
+
+        def transcribe(_source):
+            allow.wait(3)
+            return Transcription("客戶提到台積電的新單。", "test-local")
+
+        client = self.enterContext(TestClient(create_app(
+            database, gateway=gateway, signing_key=OFFLINE_SIGNER, ray_user_id=OFFLINE_ACTOR,
+            offline=False, open_research=OpenResearch(model, None), voice_download=demo_download,
+            voice_transcribe=transcribe, demo_2330=True,
+        ), base_url="http://127.0.0.1:8790"))
+        try:
+            with patch.object(VoiceResearch, "await_local", lambda voice, key, _timeout: voice.get(key)):
+                post_event(client, "audio", DEMO_AUDIO_ID, user_id=owner).raise_for_status()
+            status = button(gateway.replies[-1], "查看錄音摘要")
+            for actor in (stranger, OFFLINE_ACTOR):
+                post_event(client, "postback", status, user_id=actor).raise_for_status()
+                self.assertIn("找不到這筆錄音研究", gateway.replies[-1]["text"])
+            allow.set()
+            for _ in range(30):
+                post_event(client, "postback", status, user_id=owner).raise_for_status()
+                if "三件事" in str(gateway.replies[-1]):
+                    break
+                sleep(0.03)
+            self.assertIn("三件事", str(gateway.replies[-1]))
+            self.assertIn("客戶提到台積電的新單", str(gateway.replies[-2]))
+        finally:
+            allow.set()
+        model.complete.assert_not_called()
 
     def test_audio_summary_review_checks_unfounded_numbers_and_company_identity(self):
         record = {"highlights": ["輝達新增 2 億元訂單"], "companies": [{"name": "輝達", "ticker": "NVDA"}],

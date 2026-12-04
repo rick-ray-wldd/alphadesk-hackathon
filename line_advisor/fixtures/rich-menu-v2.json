@@ -1,12 +1,12 @@
 {
-  "size": {"width": 2500, "height": 1686},
+  "size": {"width": 2500, "height": 843},
   "selected": false,
   "name": "AlphaDesk 功能選單 v2",
   "chatBarText": "AlphaDesk 功能選單",
   "areas": [
-    {"bounds": {"x": 0, "y": 0, "width": 1250, "height": 843}, "action": {"type": "postback", "label": "語音／錄音", "data": "op=demo_voice"}},
-    {"bounds": {"x": 1250, "y": 0, "width": 1250, "height": 843}, "action": {"type": "postback", "label": "丟一條情報", "data": "op=menu_news"}},
-    {"bounds": {"x": 0, "y": 843, "width": 1250, "height": 843}, "action": {"type": "postback", "label": "輸入代號研究", "data": "op=menu_2330"}},
-    {"bounds": {"x": 1250, "y": 843, "width": 1250, "height": 843}, "action": {"type": "postback", "label": "交接", "data": "op=menu_handoff"}}
+    {"bounds": {"x": 0, "y": 0, "width": 625, "height": 843}, "action": {"type": "postback", "label": "語音／錄音", "data": "op=demo_voice"}},
+    {"bounds": {"x": 625, "y": 0, "width": 625, "height": 843}, "action": {"type": "postback", "label": "丟一條情報", "data": "op=menu_news"}},
+    {"bounds": {"x": 1250, "y": 0, "width": 625, "height": 843}, "action": {"type": "postback", "label": "輸入代號研究", "data": "op=menu_2330"}},
+    {"bounds": {"x": 1875, "y": 0, "width": 625, "height": 843}, "action": {"type": "postback", "label": "交接", "data": "op=menu_handoff"}}
   ]
 }

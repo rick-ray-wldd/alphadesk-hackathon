@@ -48,11 +48,11 @@ class PostbackAction(StrictModel):
 class Text(StrictModel):
     type: Literal["text"]
     text: str = Field(min_length=1, max_length=2000)
-    size: Literal["sm", "xl"] | None = None
+    size: Literal["xs", "sm", "xl"] | None = None
     weight: Literal["bold"] | None = None
     color: str | None = Field(default=None, pattern=r"^#[0-9a-fA-F]{6}$")
     wrap: bool | None = None
-    align: Literal["end"] | None = None
+    align: Literal["center", "end"] | None = None
     decoration: Literal["underline"] | None = None
     action: UriAction | None = None
     flex: int | None = Field(default=None, ge=0, le=12)
@@ -72,15 +72,36 @@ class Columns(StrictModel):
     contents: list[Text] = Field(min_length=2)
 
 
+Pixels = Annotated[str, Field(pattern=r"^\d+px$")]
+
+
+class OutlinedAction(StrictModel):
+    type: Literal["box"]
+    layout: Literal["vertical"]
+    paddingAll: Pixels
+    cornerRadius: Pixels
+    borderWidth: Pixels
+    borderColor: str = Field(pattern=r"^#[0-9a-fA-F]{6}$")
+    action: Annotated[UriAction | PostbackAction, Field(discriminator="type")]
+    contents: list[Text] = Field(min_length=1, max_length=1)
+
+
 class Box(StrictModel):
     type: Literal["box"]
     layout: Literal["vertical"]
     spacing: Literal["sm", "md"] | None = None
-    contents: list[Annotated[Text | Button | Columns, Field(discriminator="type")]] = Field(min_length=1)
+    backgroundColor: str | None = Field(default=None, pattern=r"^#[0-9a-fA-F]{6}$")
+    paddingAll: Pixels | None = None
+    paddingStart: Pixels | None = None
+    paddingTop: Pixels | None = None
+    paddingBottom: Pixels | None = None
+    contents: list[Annotated[Text | Button | Annotated[Columns | OutlinedAction, Field(discriminator="layout")],
+                             Field(discriminator="type")]] = Field(min_length=1)
 
 
 class Bubble(StrictModel):
     type: Literal["bubble"]
+    header: Box | None = None
     body: Box
     footer: Box | None = None
 

@@ -19,7 +19,7 @@ from .forecast_ledger import LockedForecast
 from .links import VisitLinks, display_time
 from .pages import document
 from .research import DISCLAIMER
-from .workflow import AdvisorWorkflow, Case, HandoffDraft, HandoffEntry, HandoffSnapshot
+from .workflow import AdvisorWorkflow, Case, HandoffDraft, HandoffEntry, HandoffSnapshot, owned_by
 
 HANDOFF_LIFETIME = timedelta(days=7)
 CUSTOMERS = Path(__file__).with_name("fixtures") / "morning-customers.json"
@@ -107,16 +107,20 @@ def handoff_entry(case: Case, ticker: str | None, links: VisitLinks) -> HandoffE
                         sent_draft=sent_draft, awaiting_share_confirmation=research is not None and sent_draft is None)
 
 
-def render_handoff_card(snapshot: HandoffSnapshot, url: str) -> dict:
+def render_handoff_card(snapshot: HandoffSnapshot, url: str | None = None) -> dict:
     mode = "（模擬）" if snapshot.simulated else ""
-    lines = [f"已核准研究 {len(snapshot.entries)} 筆 · 交接頁有效七天"]
+    location = "交接頁有效七天" if url else "LINE 對話內摘要"
+    lines = [f"已核准研究 {len(snapshot.entries)} 筆 · {location}"]
     for entry in snapshot.entries[:3]:
         label = "、".join(entry.tickers) or "產業研究"
         synthetic = "（合成）" if entry.synthetic else ""
         lines.append(f"{label}{synthetic} · {entry.studied_at.astimezone(TAIPEI).date()} · 發問者代號 {entry.asker_code}\n"
                      f"{entry.forecasts[0] if entry.forecasts else '未鎖定預估'}")
+        if not url:
+            lines.extend((f"案件代號 {entry.code}", *entry.summary[:1]))
     sent = [entry.sent_draft.summary for entry in snapshot.entries if entry.sent_draft]
-    lines.append(f"已由理專確認轉傳 {len(sent)} 則" + (f"\n{sent[0]}（連結見交接頁）" if sent else ""))
+    sent_note = (f"\n{sent[0]}" + ("（連結見交接頁）" if url else "")) if sent else ""
+    lines.append(f"已由理專確認轉傳 {len(sent)} 則{sent_note}")
     if pending := next((entry for entry in snapshot.entries if entry.awaiting_share_confirmation), None):
         lines.append(f"轉傳待確認。實際轉傳後可在私訊輸入「已發 {pending.code}」。")
     lines.append(f"待追蹤 {len(snapshot.followups)} 項" + (f"\n{snapshot.followups[0]}" if snapshot.followups else ""))
@@ -156,7 +160,7 @@ class AdvisorTasks:
         self.links = links
         self.simulated = workflow.forecasting is not None and workflow.forecasting.simulated
 
-    def handoff(self, request_id: str, target: str) -> dict:
+    def handoff(self, request_id: str, target: str, *, owner: str | None = None, include_legacy: bool = False) -> dict:
         target = target.strip()
         group_code = target.removeprefix("群組").strip()
         group = target == "群組" or target.startswith("群組 ")
@@ -164,14 +168,20 @@ class AdvisorTasks:
         if not group and ticker is None:
             return say("請輸入「交接 2454」或「交接 群組」。")
         now = self.workflow.now()
+        line_only = self.workflow.guest_scope(owner) is not None
         with self.workflow.store.change() as change:
             ledger = change.ledger
             if snapshot := ledger.handoffs.get(request_id):
+                if snapshot.owner_alias != owner:
+                    raise WorkflowError(404, "找不到這份交接。")
+                if line_only:
+                    return render_handoff_card(snapshot)
                 cutoff = snapshot.created_at + HANDOFF_LIFETIME
                 if cutoff <= now:
                     return say("交接連結已到期，請重新輸入交接指令。")
                 return render_handoff_card(snapshot, self.links.issue("handoff", request_id, expires_at=cutoff))
-            eligible = sorted((case for case in ledger.cases.values() if case.simulated == self.simulated),
+            eligible = sorted((case for case in ledger.cases.values() if case.simulated == self.simulated
+                               and owned_by(case, owner, include_legacy)),
                               key=lambda case: case.created_at, reverse=True)
             if group:
                 groups = tuple(dict.fromkeys(case.conversation for case in eligible
@@ -205,7 +215,9 @@ class AdvisorTasks:
                 followups.append(f"有 {pending} 筆研究待理專確認。")
             entries = tuple(handoff_entry(case, ticker, self.links) for case in published)
             snapshot = HandoffSnapshot(title=title, created_at=now, simulated=self.simulated, entries=entries,
-                                       followups=tuple(followups))
+                                       followups=tuple(followups), owner_alias=owner)
+            if line_only:
+                return render_handoff_card(snapshot)
             ledger.handoffs = {key: item for key, item in ledger.handoffs.items()
                                if item.created_at + HANDOFF_LIFETIME > now}
             ledger.handoffs[request_id] = snapshot
@@ -224,12 +236,13 @@ class AdvisorTasks:
                             "text": f"交接 群組 {page + 1}"}})
         return {**say("請選擇要交接的群組代號。"), "quickReply": {"items": options}}
 
-    def mark_shared(self, code: str) -> dict:
+    def mark_shared(self, code: str, *, owner: str | None = None, include_legacy: bool = False) -> dict:
         code = code.strip().lower()
         if not CASE_CODE.fullmatch(code):
             return say("請輸入「已發」及交接卡上的案件代號。")
         with self.workflow.store.change() as change:
-            matches = [case for case in change.ledger.cases.values() if case.id.startswith(code)]
+            matches = [case for case in change.ledger.cases.values() if case.id.startswith(code)
+                       and owned_by(case, owner, include_legacy)]
             if len(matches) != 1 or not matches[0].approval_event_hash or reviewed_customer(matches[0]) is None:
                 return say("找不到有可轉傳客戶稿的案件。")
             case = matches[0]
@@ -238,11 +251,12 @@ class AdvisorTasks:
                 self.workflow.record(change, case, "customer_share_marked", "A", "理專確認已轉傳客戶稿。")
         return say(f"已存下案件 {code} 的轉傳確認。下一次產生交接卡時會列入。")
 
-    def morning(self) -> dict:
+    def morning(self, *, owner: str | None = None, include_legacy: bool = False) -> dict:
         now = self.workflow.now()
         today = now.astimezone(TAIPEI).date()
         ledger, _ = self.workflow.store.read()
         locks = [lock for case in ledger.cases.values() if case.conversation is None and case.simulated == self.simulated
+                 and owned_by(case, owner, include_legacy)
                  for lock in locked_estimates(case)]
         stock_events: dict[str, tuple[set[date], set[date]]] = {}
         for lock in locks:

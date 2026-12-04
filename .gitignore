@@ -11,6 +11,8 @@ node_modules/
 __pycache__/
 .venv/
 /.m4-state/
+# Personal names used by local fixture checks
+/.line-state/private-names.txt
 /.line-state/
 /vendor/domain-alpha-mcp/dist/
 

@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager, suppress
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
+import logging
 from os import environ
 from pathlib import Path
 import re
@@ -25,9 +26,10 @@ from demo_core.storage import SQLiteDemoStore
 from .activity import locked_estimates
 from .activity_pages import research_history_page, scorecard_page
 from .advisor_tasks import HANDOFF_LIFETIME, handoff_page
+from .combo_pages import return_to_line_page
 from .combo_review import ReviewedLedger as AdvisorLedger
 from .combo_review import ReviewedWorkflow as AdvisorWorkflow
-from .combo_routes import mount_combo
+from .combo_routes import RETENTION_IN_LINE, mount_combo
 from .customer import LIFETIME, customer_page, reviewed_customer
 from .domain_alpha import DomainAlpha
 from .forecast_ledger import DEMO_FIXTURE, ForecastLedger
@@ -58,6 +60,7 @@ PREVIEW = Path(__file__).with_name("preview.html")
 OFFLINE_SIGNER = sha256(b"offline replay fixture only").digest()
 OFFLINE_ACTOR = "offline-ray"
 MAX_BODY = 256 * 1024
+LOGGER = logging.getLogger(__name__)
 
 
 def configured_port() -> int:
@@ -141,7 +144,8 @@ def create_app(database: Path, *, gateway: Gateway, signing_key: bytes, ray_user
                               demo_topics=voice_topics if tsmc else None)
     handler = Webhook(workflow, gateway, links, ray_user_id, signing_key=signing_key, group_mode=group_mode,
                       simulation=simulation, full_lab=full_lab, customer_sharing=customer_sharing, segment_lookup=segment_lookup,
-                      income_rows=getattr(open_research, "rows_for", None), income_consensus=income_consensus, voice=voice, tsmc_demo=tsmc)
+                      income_rows=getattr(open_research, "rows_for", None), income_consensus=income_consensus, voice=voice,
+                      tsmc_demo=tsmc, live=not offline)
 
     async def patrol() -> None:
         while True:
@@ -192,7 +196,12 @@ def create_app(database: Path, *, gateway: Gateway, signing_key: bytes, ray_user
             return Response(status_code=400)
         success = True
         for event in payload["events"]:
-            if not await run_in_threadpool(handler.handle, event):
+            try:
+                handled = await run_in_threadpool(handler.handle, event)
+            except Exception as error:
+                LOGGER.error("LINE webhook event failed kind=%s", type(error).__name__)
+                handled = False
+            if not handled:
                 success = False
         return Response(status_code=200 if success else 503)
 
@@ -223,18 +232,24 @@ def create_app(database: Path, *, gateway: Gateway, signing_key: bytes, ray_user
         if links.allowed("audit-retention", case_id, until, proof):
             check_visit("audit-retention", case_id, until, proof)
             case, receipts = workflow.get(case_id)
-            if case.simulated:
+            if workflow.guest_private_case(case):
+                return return_to_line_page(RETENTION_IN_LINE, "在原對話輸入「留存」與案件代號。")
+            if case.simulated and not handler.demo_edition(case.id):
                 raise WorkflowError(404, "模擬案件沒有留存匯出。")
             retention_url = links.issue("retention", case.id, expires_at=datetime.fromtimestamp(int(until), timezone.utc))
             return audit_page(case, receipts, retention_url=retention_url)
         case, receipts = checked_case("audit", case_id, until, proof)
+        if workflow.guest_private_case(case):
+            return return_to_line_page(RETENTION_IN_LINE, "在原對話輸入「留存」與案件代號。")
         return audit_page(case, receipts)
 
     @app.get("/retention/{case_id}")
     def retention(case_id: str, until: str = "", proof: str = "", format: Literal["json", "html"] = "json"):
         check_visit("retention", case_id, until, proof)
         case, receipts = workflow.get(case_id)
-        if case.simulated:
+        if workflow.guest_private_case(case):
+            return return_to_line_page(RETENTION_IN_LINE, "在原對話輸入「留存」與案件代號。")
+        if case.simulated and not handler.demo_edition(case.id):
             raise WorkflowError(404, "模擬案件沒有留存匯出。")
         return export_record(case, receipts, format)
 
@@ -281,6 +296,8 @@ def create_app(database: Path, *, gateway: Gateway, signing_key: bytes, ray_user
         snapshot = handler.advisor_tasks.snapshot(handoff_id)
         if until != str(int((snapshot.created_at + HANDOFF_LIFETIME).timestamp())):
             raise WorkflowError(403, "這個交接連結無效。")
+        if workflow.guest_scope(snapshot.owner_alias) is not None:
+            return return_to_line_page("示範版：交接摘要請在 LINE 對話中查看", "回到原對話，重新輸入交接指令。")
         return handoff_page(snapshot, workflow.now())
 
     if customer_sharing:
@@ -314,7 +331,7 @@ def create_app(database: Path, *, gateway: Gateway, signing_key: bytes, ray_user
                                  "tsmc_voice_fixtures": [VOICE_ID, MEETING_ID] if tsmc and voice else []},
                                 headers={"Cache-Control": "no-store"})
 
-    mount_combo(app, database, checked_case, offline=offline, live_origin=LIVE_ORIGIN)
+    mount_combo(app, database, checked_case, offline=offline, live_origin=LIVE_ORIGIN, guest_private_case=workflow.guest_private_case)
     return app
 
 
@@ -366,7 +383,7 @@ def live_app(database: Path, *, push_enabled: bool, group_mode: GroupMode = "men
     ray_user_id = encoded_user.decode("ascii")
     research = live_research()
     segment_home = Path(environ.get("DOMAIN_ALPHA_HOME") or (Path.home() / "DomainAlpha"))
-    gateway = LineGateway(token, ray_user_id, push_enabled=push_enabled)
+    gateway = LineGateway(token, ray_user_id, push_enabled=False)
     print("macOS 鑰匙圈：已讀到 LINE 與研究模型的必要項目。", flush=True)
     return create_app(database, gateway=gateway,
                       signing_key=key, ray_user_id=ray_user_id, group_mode=group_mode, open_research=research,

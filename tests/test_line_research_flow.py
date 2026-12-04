@@ -62,9 +62,9 @@ class ResearchFlowTest(unittest.TestCase):
         self.assertNotIn("勾選第 1 項", actions(card))
         key = parse_qs(actions(card)["下一步"]["data"])["flow"][0]
         forced = self.send("postback", urlencode({"op": "focus_pick", "flow": key, "v": "0:0"}))
-        self.assertIn("☑ 資料中心", str(forced))
+        self.assertIn("已勾選 資料中心", str(forced))
         picked = self.send("postback", actions(card)["勾選第 2 項"]["data"])
-        self.assertIn("☑ 遊戲", str(picked))
+        self.assertIn("已勾選 遊戲", str(picked))
         self.send("postback", actions(picked)["取消第 2 項"]["data"])
         ledger, _ = self.store.read()
         self.assertEqual(ledger.research_focus[key].focus.names, ("資料中心",))

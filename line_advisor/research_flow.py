@@ -84,7 +84,7 @@ def focus_card(key: str, session: FocusSession, page: int = 0) -> dict:
             row = focus.rows[i]
             picked = i in focus.selected or row.required
             requirement = " · 占比超過 20%，必看" if row.required else ""
-            body.append(line(f"{'☑' if picked else '☐'} {row.name}{requirement}\n營收占比 {percent(row.share)} · 年增 {percent(row.growth)}"))
+            body.append(line(f"{'已勾選' if picked else '未勾選'} {row.name}{requirement}\n營收占比 {percent(row.share)} · 年增 {percent(row.growth)}"))
             if not row.required and not session.submitted:
                 body.append(action(f"{'取消' if picked else '勾選'}第 {i + 1} 項", "focus_pick", key, f"{i}:{int(not picked)}"))
         body.append(line(f"出處 {focus.citation}"))
@@ -154,12 +154,14 @@ class ResearchFlow:
                                      audio_transcript_sha256=audio_transcript_sha256)
                 session = change.ledger.research_focus.setdefault(key, entry)
                 if session is entry:
-                    change.ledger.active_research_focus = None
+                    self.workflow.set_focus(change.ledger, requester_alias, None)
                     case = Case(id=key, topic=f"研究流程 · {ticker}", created_at=self.workflow.now(),
                                 requester_alias=requester_alias, evidence_version="advisor-research-flow", sources={},
                                 researched_tickers=(ticker,), segment_focus=focus)
                     change.ledger.cases[key] = case
                     self.workflow.record(change, case, "research_flow_opened", "A", f"理專開啟 {ticker} 的逐步研究流程。{ATTRIBUTION}")
+        if session.requester_alias != requester_alias:
+            raise WorkflowError(404, "找不到這張研究流程卡。")
         return question_card(key, session) if session.submitted else focus_card(key, session)
 
     def press(self, command: str, key: str, value: str) -> dict | Case:
@@ -170,9 +172,10 @@ class ResearchFlow:
             if session is None:
                 raise WorkflowError(404, "找不到這張研究流程卡。")
             case = change.ledger.cases[key]
+            owner = case.requester_alias
             if command == "focus_exit":
-                if change.ledger.active_research_focus == key:
-                    change.ledger.active_research_focus = None
+                if self.workflow.active_focus(change.ledger, owner) == key:
+                    self.workflow.set_focus(change.ledger, owner, None)
                 self.workflow.record(change, case, "research_flow_back", "A", "理專從勾選業務返回研究入口。")
                 return say("輸入公司名稱或代號開始逐步研究。要直接產稿可輸入「快速 公司或問題」。")
             if command == "focus_page" and re.fullmatch(r"[0-9]{1,3}", value):
@@ -195,17 +198,17 @@ class ResearchFlow:
                     names = "、".join(session.focus.names) or "無選定業務"
                     source = session.focus.citation or "Domain Alpha 分部資料不足"
                     self.workflow.record(change, case, "segment_focus_selected", "A", f"已送出重點業務：{names}。{source}")
-                change.ledger.active_research_focus = key
+                self.workflow.set_focus(change.ledger, owner, key)
                 return question_card(key, session)
             if command == "focus_back" and session.submitted and session.core_question is None:
                 session.submitted = False
-                if change.ledger.active_research_focus == key:
-                    change.ledger.active_research_focus = None
+                if self.workflow.active_focus(change.ledger, owner) == key:
+                    self.workflow.set_focus(change.ledger, owner, None)
                 session.core_question, session.question_kind, session.question_event = None, None, None
                 self.workflow.record(change, case, "research_flow_back", "A", "理專返回勾選業務。")
                 return focus_card(key, session)
             if command in {"focus_manual", "focus_topic"} and session.submitted and session.core_question is None:
-                change.ledger.active_research_focus = key
+                self.workflow.set_focus(change.ledger, owner, key)
                 if command == "focus_topic":
                     self.workflow.record(change, case, "research_flow_back", "A", "理專返回核心問題選項。")
                     return question_card(key, session)
@@ -221,13 +224,13 @@ class ResearchFlow:
                 return case
             raise WorkflowError(400, "請依卡片上的順序完成研究流程。")
 
-    def receive_question(self, event_key: str, question: str) -> dict | Case | None:
+    def receive_question(self, event_key: str, question: str, requester_alias: str | None = None) -> dict | Case | None:
         with self.workflow.store.change() as change:
             ledger = change.ledger
             for key, candidate in ledger.research_focus.items():
-                if candidate.question_event == event_key:
+                if candidate.question_event == event_key and (requester_alias is None or candidate.requester_alias == requester_alias):
                     return ledger.cases[key]
-            key = ledger.active_research_focus
+            key = self.workflow.active_focus(ledger, requester_alias)
             if key is None:
                 return None
             session = ledger.research_focus[key]
@@ -240,8 +243,8 @@ class ResearchFlow:
                         *, digest: str | None = None) -> Case:
         session.core_question, session.question_kind = question, kind
         case.question, case.question_kind, case.audio_transcript_sha256 = question, kind, digest
-        if change.ledger.active_research_focus == case.id:
-            change.ledger.active_research_focus = None
+        if self.workflow.active_focus(change.ledger, case.requester_alias) == case.id:
+            self.workflow.set_focus(change.ledger, case.requester_alias, None)
         label = NEWS_LABEL if kind == "news" else "建議核心問題"
         self.workflow.record(change, case, "core_news_question" if kind == "news" else "core_question_selected", "A",
                              f"理專確認「{label}」。{question}")
@@ -269,13 +272,14 @@ class ResearchFlow:
                     case, session = change.ledger.cases[new_key], change.ledger.research_focus[new_key]
             session.core_question, session.question_kind, session.question_event = None, None, None
             case.question, case.question_kind, case.audio_transcript_sha256 = None, None, None
-            change.ledger.active_research_focus = case.id
-            if change.ledger.income_draft and change.ledger.income_draft.case_id == key:
-                change.ledger.income_draft = None
+            self.workflow.set_focus(change.ledger, case.requester_alias, case.id)
+            draft = self.workflow.active_income(change.ledger, case.requester_alias)
+            if draft and draft.case_id == key:
+                self.workflow.set_income(change.ledger, case.requester_alias, None)
             self.workflow.record(change, case, "research_flow_back", "A", "理專從設定因子返回核心問題。")
             return question_card(case.id, session)
 
-    def prepare_for_share(self, case: Case) -> Case:
+    def prepare_for_share(self, case: Case, *, limited_actor: str | None = None) -> Case:
         if case.published is not None:
             return case
         if case.confirmation and case.prepared:
@@ -289,4 +293,5 @@ class ResearchFlow:
         return self.workflow.start(f"research-flow/{case.id}", question=case.question or "", retained_question=case.question,
                                    requester_alias=case.requester_alias, selected_ticker=case.segment_focus.ticker,
                                    segment_focus=case.segment_focus, question_kind=case.question_kind,
-                                   audio_transcript_sha256=case.audio_transcript_sha256, flow_case_id=case.id)
+                                   audio_transcript_sha256=case.audio_transcript_sha256, flow_case_id=case.id,
+                                   limited_actor=limited_actor)

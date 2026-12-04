@@ -64,9 +64,12 @@ def form_error_page(status: int, detail: str) -> HTMLResponse:
         415: "請從研究頁送出表單",
         422: "表單需要修正",
     }[status]
+    return return_to_line_page(title, detail, status=status)
+
+
+def return_to_line_page(title: str, detail: str, *, status: int = 403) -> HTMLResponse:
     return document(title, f'<section><p>{escape(detail)}</p>'
-                    '<a class="return-to-line" href="https://line.me/R/">回到 LINE</a></section>',
-                    status_code=status)
+                    '<a class="return-to-line" href="https://line.me/R/">回到 LINE</a></section>', status_code=status)
 
 
 def optional_original(case, receipts) -> str | None:

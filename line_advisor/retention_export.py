@@ -26,7 +26,7 @@ def sources(case: Case) -> list[dict]:
 
 
 def export_record(case: Case, receipts: list[Receipt], output_format: Literal["json", "html"]):
-    approval = next((event for event in receipts if event.kind == "confirmation_approved"), None)
+    approval = next((event for event in receipts if event.kind in {"confirmation_approved", "demo_2330_share_approved"}), None)
     record = {
         "schema_version": 1,
         "case_id": case.id,

@@ -2,6 +2,7 @@ from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 import json
+from pathlib import Path
 from threading import Lock
 from typing import Literal
 from uuid import uuid4
@@ -15,7 +16,7 @@ from demo_core.models import (
 from demo_core.storage import LedgerChange, LedgerStore
 from m4.models import Review
 
-from .activity import ResearchActivity
+from .activity import ResearchActivity, TAIPEI
 from .domain_alpha import ToolUnavailable
 from .forecast_ledger import ForecastLedger, LockedForecast, NO_PREDICTION, Settlement
 from .income_data import IncomeDraft, IncomeScenario
@@ -27,6 +28,7 @@ from .tsmc_demo_data import DemoSession
 from .voice_data import VoiceJob
 
 POLICY = "LINE-ADVISOR-v1"
+LIVE_RESEARCH_LIMITS = json.loads((Path(__file__).with_name("fixtures") / "live-research-limits.json").read_text())
 Approval = Literal["approved", "already_approved", "expired"]
 Delivery = Literal["not_requested", "disabled", "pending", "accepted", "retry_expired"]
 
@@ -67,6 +69,10 @@ class Case(BaseModel):
     simulated: bool = False
 
 
+def owned_by(case: Case, owner: str | None, include_legacy: bool = False) -> bool:
+    return owner is None or case.requester_alias == owner or (include_legacy and case.requester_alias is None)
+
+
 class HandoffDraft(BaseModel, frozen=True):
     summary: str
     url: str
@@ -91,6 +97,7 @@ class HandoffSnapshot(BaseModel, frozen=True):
     simulated: bool
     entries: tuple[HandoffEntry, ...]
     followups: tuple[str, ...]
+    owner_alias: str | None = None
 
 
 class AdvisorLedger(DemoLedger):
@@ -101,11 +108,17 @@ class AdvisorLedger(DemoLedger):
     handoffs: dict[str, HandoffSnapshot] = Field(default_factory=dict)
     research_focus: dict[str, FocusSession] = Field(default_factory=dict)
     active_research_focus: str | None = None
+    active_focus_by_owner: dict[str, str] = Field(default_factory=dict)
     income_draft: IncomeDraft | None = None
+    income_drafts_by_owner: dict[str, IncomeDraft] = Field(default_factory=dict)
     income_requests: dict[str, str] = Field(default_factory=dict)
     voice_jobs: dict[str, VoiceJob] = Field(default_factory=dict)
     demo_2330: dict[str, DemoSession] = Field(default_factory=dict)
     active_demo_2330: str | None = None
+    active_demo_2330_by_requester: dict[str, str] = Field(default_factory=dict)
+    demo_2330_text_cases: dict[str, str] = Field(default_factory=dict)
+    research_quota_day: str | None = None
+    research_quota_events: dict[str, set[str]] = Field(default_factory=dict)
 
 
 def receipt_fingerprint(event: ReceiptEvent) -> str:
@@ -121,13 +134,46 @@ class AdvisorWorkflow:
         self.store, self.fixture, self.reviewer, self.now = store, fixture, reviewer, now
         self.open_research = open_research
         self.forecasting = forecasting
+        self.private_owner_alias: str | None = None
         self.research_locks = tuple(Lock() for _ in range(16))
+
+    def guest_scope(self, owner: str | None) -> str | None:
+        return owner if self.private_owner_alias is not None and owner != self.private_owner_alias else None
+
+    def guest_private_case(self, case: Case) -> bool:
+        return case.conversation is None and self.guest_scope(case.requester_alias) is not None
+
+    def active_focus(self, ledger: AdvisorLedger, owner: str | None) -> str | None:
+        scope = self.guest_scope(owner)
+        return ledger.active_focus_by_owner.get(scope) if scope else ledger.active_research_focus
+
+    def set_focus(self, ledger: AdvisorLedger, owner: str | None, value: str | None) -> None:
+        scope = self.guest_scope(owner)
+        if scope is None:
+            ledger.active_research_focus = value
+        elif value is None:
+            ledger.active_focus_by_owner.pop(scope, None)
+        else:
+            ledger.active_focus_by_owner[scope] = value
+
+    def active_income(self, ledger: AdvisorLedger, owner: str | None) -> IncomeDraft | None:
+        scope = self.guest_scope(owner)
+        return ledger.income_drafts_by_owner.get(scope) if scope else ledger.income_draft
+
+    def set_income(self, ledger: AdvisorLedger, owner: str | None, draft: IncomeDraft | None) -> None:
+        scope = self.guest_scope(owner)
+        if scope is None:
+            ledger.income_draft = draft
+        elif draft is None:
+            ledger.income_drafts_by_owner.pop(scope, None)
+        else:
+            ledger.income_drafts_by_owner[scope] = draft
 
     def start(self, request_id: str, *, question: str = "", conversation: str | None = None,
               requester_alias: str | None = None, selected_ticker: str | None = None,
               retained_question: str | None = None, segment_focus: SegmentFocus | None = None,
               question_kind: QuestionKind | None = None, audio_transcript_sha256: str | None = None,
-              flow_case_id: str | None = None) -> Case:
+              flow_case_id: str | None = None, limited_actor: str | None = None) -> Case:
         request_key = sha256(request_id.encode()).hexdigest()
         if self.open_research is None:
             return self.save_request(request_key, conversation, requester_alias, None, retained_question=retained_question)
@@ -136,7 +182,22 @@ class AdvisorWorkflow:
             with self.store.change() as change:
                 existing = self.request_case(change.ledger, request_key, conversation)
                 if existing:
+                    if limited_actor is not None and existing.requester_alias != requester_alias:
+                        raise WorkflowError(404, "找不到這件研究。")
                     return existing
+                if limited_actor is not None:
+                    ledger = change.ledger
+                    today = self.now().astimezone(TAIPEI).date().isoformat()
+                    if ledger.research_quota_day != today:
+                        ledger.research_quota_day = today
+                        ledger.research_quota_events = {}
+                    used = ledger.research_quota_events.setdefault(limited_actor, set())
+                    if request_key in used:
+                        raise WorkflowError(409, "這則研究已受理，請重新傳送研究問題。")
+                    if (len(used) >= LIVE_RESEARCH_LIMITS["per_advisor_daily"]
+                            or sum(map(len, ledger.research_quota_events.values())) >= LIVE_RESEARCH_LIMITS["global_daily"]):
+                        raise WorkflowError(429, "今日示範額度已用完")
+                    used.add(request_key)
             inputs = {"selected_ticker": selected_ticker} if selected_ticker else {}
             if segment_focus is not None:
                 inputs["focus_segments"] = segment_focus.names
@@ -338,13 +399,14 @@ class AdvisorWorkflow:
         case.forecasts = tuple(forecasts)
 
     def reconcile(self, ticker: str, period: str | None, actor: Actor, *, conversation: str | None,
-                  simulated: bool) -> tuple[Case, LockedForecast]:
+                  simulated: bool, owner: str | None = None, include_legacy: bool = False) -> tuple[Case, LockedForecast]:
         require_holder(actor)
         tool = self.forecasting
         if tool is None or simulated != tool.simulated:
             raise WorkflowError(404, "此模式未啟用模擬對帳。" if simulated else "此預覽請用「模擬公布 AVGO」。")
         ledger, _ = self.store.read()
-        candidates = [(case.id, forecast) for case in reversed(ledger.cases.values()) if case.conversation == conversation
+        candidates = [(case.id, forecast) for case in reversed(ledger.cases.values())
+                      if case.conversation == conversation and owned_by(case, owner, include_legacy)
                       for forecast in case.forecasts if forecast.ticker == ticker and forecast.simulated == simulated
                       and (period is None or forecast.fact.period == period)]
         if not candidates:
@@ -369,6 +431,7 @@ class AdvisorWorkflow:
             if case is None:
                 case = next((item for item in reversed(ledger.cases.values())
                              if item.simulated and item.conversation == conversation and item.published
+                             and self.same_activity_owner(item, requester_alias, conversation)
                              and any(lock.ticker == ticker and lock.fact.period == period and not lock.settlement
                                      for lock in item.forecasts)), None)
                 if case is None:
@@ -407,7 +470,8 @@ class AdvisorWorkflow:
                 if forecast.settlement:
                     return case, forecast
                 entries = [item.settlement.observation.entry for other in change.ledger.cases.values()
-                           if other.conversation == conversation for item in other.forecasts
+                           if other.conversation == conversation and self.same_activity_owner(other, case.requester_alias, conversation)
+                           for item in other.forecasts
                            if item.simulated == simulated and item.ticker == ticker and item.settlement]
                 score = tool.score(ticker, [*entries, observed.entry])
                 forecast.settlement = Settlement(observation=observed, ledger_score=score, revenue_backtest=accuracy)
@@ -461,9 +525,16 @@ class AdvisorWorkflow:
         if anchor is None:
             raise WorkflowError(404, "找不到這件研究。")
         cases = [case for case in ledger.cases.values()
-                 if case.conversation == anchor.conversation and case.simulated == anchor.simulated]
+                 if case.conversation == anchor.conversation and case.simulated == anchor.simulated
+                 and self.same_activity_owner(case, anchor.requester_alias, anchor.conversation)]
         cases.sort(key=lambda case: case.created_at)
         return ResearchActivity(anchor, tuple(cases), self.now())
+
+    def same_activity_owner(self, case: Case, owner: str | None, conversation: str | None) -> bool:
+        if self.private_owner_alias is None or conversation is not None:
+            return True
+        owner = owner or self.private_owner_alias
+        return owned_by(case, owner, owner == self.private_owner_alias)
 
     def expire(self, change: LedgerChange[AdvisorLedger], case: Case, level: Level) -> None:
         card = case.confirmation

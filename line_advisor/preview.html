@@ -16,9 +16,13 @@
   button,.link{cursor:pointer;font-weight:670;font-size:.88rem}.primary{background:var(--green);color:#fff;border-color:var(--green)} .link{display:inline-flex;align-items:center;line-height:1.2;text-decoration:none}
   button:disabled{opacity:.55;cursor:wait} :focus-visible{outline:3px solid #8b6427;outline-offset:2px}
   #status{min-height:1.6rem;margin-top:6px;color:var(--muted);font-size:.88rem}.stream{display:grid;gap:9px;max-height:540px;overflow:auto;margin-top:10px;padding:1px 5px 1px 1px}
-  .card{background:#f5faf5;border:1px solid var(--line);border-radius:10px;padding:12px;overflow-wrap:anywhere}.card p+p{margin-top:4px}.title{font-size:1.13rem;font-weight:800;color:var(--green)}.bold{font-weight:750}
-  .small,.empty{font-size:.88rem;color:var(--muted)}.preline{white-space:pre-line}.count{font-size:.84rem;color:var(--muted)}
+  .card{background:white;border:1px solid var(--line);border-radius:12px;padding:12px;overflow-wrap:anywhere}.card p+p{margin-top:4px}.title{font-size:1.25rem;line-height:1.3;font-weight:800;color:var(--green)}.bold{font-weight:750}
+  .small,.empty{font-size:.88rem;color:var(--muted)}.extra-small{font-size:.73rem;color:var(--muted)}.preline{white-space:pre-line}.count{font-size:.84rem;color:var(--muted)}
   .card-link{display:block;color:var(--green);margin-top:6px}.align-end{text-align:end}
+  .flex-bubble{padding:0;overflow:hidden}.flex-bubble p+p{margin-top:0}.flex-group{display:grid;align-content:start}
+  .flex-role{font-size:.75rem;letter-spacing:.04em}.flex-bubble .actions{margin:0;display:grid}
+  .flex-bubble .actions:empty{display:none}.flex-bubble .choice{border-radius:8px;width:100%;justify-content:center;text-align:center}
+  .flex-bubble .shortcut{display:flex;flex-wrap:wrap;gap:7px;padding:0 18px 14px}.flex-bubble .shortcut:empty{display:none}
   .flex-columns{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:7px;margin:5px 0 9px}
   .flex-columns>*{border:1px solid var(--line);border-radius:6px;padding:5px;min-width:0}
   .carousel{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(225px,75%);gap:8px;overflow-x:auto;scroll-snap-type:x mandatory}
@@ -52,25 +56,56 @@
 <script>
   const get = (id) => document.getElementById(id);
   let busy = false;
-  function flexPart(part) {
-    if (part.type === 'button') {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = part.action.label;
-      button.onclick = () => send('postback', part.action.data);
-      return button;
+  function flexStyle(node, part) {
+    for (const property of ['color','backgroundColor','borderColor']) {
+      if (/^#[0-9a-f]{6}$/i.test(part[property])) node.style[property] = part[property];
     }
+    const length = (value) => /^\d+px$/.test(value) ? value : '';
+    node.style.padding = length(part.paddingAll);
+    node.style.paddingTop = length(part.paddingTop) || node.style.paddingTop;
+    node.style.paddingBottom = length(part.paddingBottom) || node.style.paddingBottom;
+    node.style.paddingInlineStart = length(part.paddingStart) || node.style.paddingInlineStart;
+    node.style.borderRadius = length(part.cornerRadius) || node.style.borderRadius;
+    if (part.borderWidth) node.style.borderWidth = length(part.borderWidth);
+  }
+  function flexAction(part) {
+    const {action} = part;
+    const link = action.type === 'uri';
+    const node = document.createElement(link ? 'a' : 'button');
+    node.className = `choice ${link ? 'link' : ''} ${part.style === 'primary' ? 'primary' : ''}`;
+    node.textContent = action.label;
+    if (link) {
+      node.href = new URL(action.uri).href;
+      node.target = '_blank';
+      node.rel = 'noopener noreferrer';
+    } else {
+      node.type = 'button';
+      node.onclick = () => send('postback', action.data);
+    }
+    flexStyle(node, part);
+    if (part.style === 'primary' && part.color) {
+      node.style.backgroundColor = part.color;
+      node.style.borderColor = part.color;
+      node.style.color = '#ffffff';
+    }
+    return node;
+  }
+  function flexPart(part) {
+    if (part.type === 'button' || (part.type === 'box' && part.action)) return flexAction(part);
     if (part.type === 'box') {
       const box = document.createElement('div');
-      if (part.layout === 'horizontal') box.className = 'flex-columns';
+      box.className = part.layout === 'horizontal' ? 'flex-columns' : 'flex-group';
+      if (part.spacing) box.style.gap = {sm:'7px',md:'11px'}[part.spacing] || '';
+      flexStyle(box, part);
       box.append(...part.contents.map(flexPart));
       return box;
     }
     const link = part.action?.type === 'uri';
     const line = document.createElement(link ? 'a' : 'p');
     line.textContent = part.text;
-    line.className = `preline ${part.size === 'xl' ? 'title' : part.weight === 'bold' ? 'bold' : part.size === 'sm' ? 'small' : ''}`;
-    if (part.color && /^#[0-9a-f]{6}$/i.test(part.color)) line.style.color = part.color;
+    const size = {xl:'title',sm:'small',xs:'extra-small'}[part.size] || '';
+    line.className = `preline ${size} ${part.weight === 'bold' ? 'bold' : ''}`;
+    flexStyle(line, part);
     if (link) {
       line.href = new URL(part.action.uri).href;
       line.target = '_blank';
@@ -106,31 +141,22 @@
       card.append(...message.contents.contents.map(bubble => messageView({type:'flex', altText:bubble.body.contents[0].text, contents:bubble})));
       return card;
     }
-    card.append(...message.contents.body.contents.map(flexPart));
-    const actions = document.createElement('div');
-    actions.className = 'actions';
-    for (const part of message.contents.footer?.contents ?? []) {
-      const action = part.action;
-      if (action.type === 'uri') {
-        const link = document.createElement('a');
-        const url = new URL(action.uri);
-        link.href = url.href;
-        link.className = 'link';
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.textContent = action.label;
-        actions.append(link);
-      } else {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'primary';
-        button.textContent = action.label;
-        button.onclick = () => send('postback', action.data);
-        actions.append(button);
-      }
+    card.classList.add('flex-bubble');
+    if (message.contents.header) {
+      const role = flexPart(message.contents.header);
+      role.classList.add('flex-role');
+      card.append(role);
     }
-    card.append(actions);
-    quick(actions);
+    card.append(flexPart(message.contents.body));
+    if (message.contents.footer) {
+      const actions = flexPart(message.contents.footer);
+      actions.classList.add('actions');
+      card.append(actions);
+    }
+    const shortcuts = document.createElement('div');
+    shortcuts.className = 'shortcut';
+    quick(shortcuts);
+    card.append(shortcuts);
     return card;
   }
   async function readMessages() {

@@ -118,6 +118,8 @@ class VoiceResearch:
         with self.workflow.store.change() as change:
             job = change.ledger.voice_jobs.setdefault(key, VoiceJob(message_id=message_id, requester_alias=requester_alias,
                                                                     created_at=self.workflow.now()))
+            if job.requester_alias != requester_alias:
+                raise WorkflowError(404, "找不到這筆錄音研究。")
         if job.message_id:
             self.enqueue(key)
         return voice_card(key, job)
@@ -127,6 +129,12 @@ class VoiceResearch:
         if key not in ledger.voice_jobs:
             raise WorkflowError(404, "找不到這筆錄音研究。")
         return ledger.voice_jobs[key]
+
+    def owned(self, key: str, requester_alias: str) -> VoiceJob:
+        job = self.get(key)
+        if job.requester_alias != requester_alias:
+            raise WorkflowError(404, "找不到這筆錄音研究。")
+        return job
 
     def status(self, key: str) -> dict:
         job = self.get(key)

@@ -17,11 +17,12 @@ VOICE_PROMPT = "請直接傳語音，我會在本機轉成文字。"
 DEMO = "示範資料"
 RED = "#9B2525"
 VOICE_ENTRY = "op=demo_voice"
+ANSWER_SLOTS = ("1", "2", "3", "4")
 TSMC_IN_SPEECH = re.compile(r"[台臺][積积][電电]|(?<![A-Za-z])TSMC(?![A-Za-z])|(?<!\d)2330(?!\d)|[輝辉][達达]|大[單单]", re.I)
 
 
 def voice_quick_reply(message: dict) -> dict:
-    message["quickReply"] = {"items": [{"type": "action", "action": {"type": "postback", "label": "🎙 語音", "data": VOICE_ENTRY}}]}
+    message["quickReply"] = {"items": [{"type": "action", "action": {"type": "postback", "label": "語音", "data": VOICE_ENTRY}}]}
     return message
 
 
@@ -31,7 +32,7 @@ def uri(label: str, url: str) -> dict:
 
 def demo_card(title: str, lines: list[dict], buttons: list[dict]) -> dict:
     message = card(title, [line(DEMO), *lines], buttons)
-    message["contents"]["body"]["contents"].append(line(DEMO_FOOTER))
+    message["contents"]["body"]["contents"].append({**line(DEMO_FOOTER), "size": "xs"})
     return message
 
 
@@ -70,6 +71,8 @@ def transcript_card(key: str, transcript: str, topics: tuple[VoiceTopic, ...], *
 
 
 def result_title(content: DemoContent) -> str:
+    if order := content.order_scenario:
+        return f"研究情境：情報若屬實，{content.period} 年美元營收影響區間為 0～{order.annual_usd_100m:f} 億美元"
     analysis = content.analysis
     return f"研究情境：情報若屬實，{content.period} 年美元營收成長區間為 {analysis.growth_low:+f}%～{analysis.growth_high:+f}%"
 
@@ -99,26 +102,45 @@ def factors_card(key: str, session: DemoSession) -> dict:
     return demo_card("2330 四個因子區間", body, [action("填理專的回答", "demo_answers", key), action("返回上一步", "demo_back", key)])
 
 
-def answers_card(key: str, session: DemoSession, index: str = "") -> dict:
+def answers_card(key: str, session: DemoSession) -> dict:
     fields = session.content.analysis.answer_fields
     body = [line(f"{i}. {item}\n{session.advisor_answers.get(str(i), '待理專填寫')}") for i, item in enumerate(fields, 1)]
-    if index in {"1", "2", "3", "4"}:
-        body.append(line(f"輸入「2330 回答 {index} 你的回答」即可儲存第 {index} 欄。"))
-    else:
-        body.append(line("點欄位後輸入回答。四欄填完可確認。"))
-    buttons = [action(f"填第 {i} 欄", "demo_answer_prompt", key, i) for i in range(1, 5)]
-    if len(session.advisor_answers) == 4:
-        buttons.append(action("確認", "demo_verify", key))
+    complete = all(slot in session.advisor_answers for slot in ANSWER_SLOTS)
+    body.append(line("四欄已填完，可以確認或點欄位修改。" if complete else
+                     "可直接輸入下一個空欄，也可點選欄位指定填寫。套用建議答案會補齊空欄。"))
+    buttons = [action("套用建議答案（示範）", "demo_apply_answers", key)]
+    buttons.extend(action(f"填第 {i} 欄", "demo_answer_prompt", key, i) for i in ANSWER_SLOTS)
+    if complete:
+        buttons.append({**action("確認", "demo_verify", key), "style": "primary"})
     buttons.append(action("返回上一步", "demo_back", key))
     return demo_card("我的回答（理專填）", body, buttons)
+
+
+def order_judgment_card(key: str, session: DemoSession) -> dict:
+    scenario = session.content.order_scenario
+    assert scenario is not None
+    lines = [line(scenario.assumption), *(line(text) for text in scenario.capacity), line(scenario.source)]
+    if session.order_judgment:
+        lines.append(line(f"目前選擇：{scenario.options[session.order_judgment].label}"))
+    choices = [action(option.label, "demo_order_judgment", key, choice) for choice, option in scenario.options.items()]
+    return demo_card(scenario.title, lines, [*choices, action("返回上一步", "demo_back", key)])
 
 
 def statement_card(key: str, session: DemoSession, links: VisitLinks) -> dict:
     content = session.content
     analysis = content.analysis
-    changed = line(f"{content.period} 年美元營收\n情報量化：{analysis.growth_low:+f}%～{analysis.growth_high:+f}%")
-    body = [{**changed, "color": RED, "weight": "bold"},
-        line(f"取用成長率 {analysis.growth_selected:+f}%，相當於 {analysis.usd_100m:,f} 億美元，約新台幣 {analysis.twd_trillion:f} 兆（這是假設）。"),
+    if order := content.order_scenario:
+        changed = line(f"{order.affected_line}\n情報量化 +{order.annual_usd_100m:f} 億美元（約 {content.order_share:+.1f}%）")
+        body = [line(f"{content.period} 年美元營收主線 {analysis.usd_100m:,f} 億美元（這是假設）。"),
+                {**changed, "color": RED, "weight": "bold"},
+                line("紅字是訂單全數屬於新增時的試算上緣。訂單沒有來源。"), line(order.source)]
+        if session.order_judgment:
+            choice = order.options[session.order_judgment]
+            body.append(line(f"理專判斷：{choice.label}。{choice.explanation}"))
+    else:
+        changed = line(f"{content.period} 年美元營收\n情報量化：{analysis.growth_low:+f}%～{analysis.growth_high:+f}%")
+        body = [{**changed, "color": RED, "weight": "bold"}]
+    body += [line(f"取用成長率 {analysis.growth_selected:+f}%，相當於 {analysis.usd_100m:,f} 億美元，約新台幣 {analysis.twd_trillion:f} 兆（這是假設）。"),
         line(f"CoWoS 需求／供給 {analysis.cowos_low:f}～{analysis.cowos_high:f} 倍。"),
         line(f"共識 {analysis.consensus:+f}%，差距主要在非 AI HPC。"),
         line(analysis.cross_check), line(f"最弱的一步：{analysis.weakest}"), line(f"還查不到的數字：{analysis.missing}"),
@@ -143,14 +165,18 @@ class TsmcDemo:
                     session.decision_notes["1"] = topic
                 ledger.demo_2330[key] = session
                 case = Case(id=key, created_at=session.created_at, topic=f"{content.company} {content.ticker} · {DEMO}",
-                            evidence_version=edition, requester_alias=requester_alias, simulated=True,
+                            evidence_version=edition, requester_alias=requester_alias, question=topic or content.ticker, simulated=True,
                             sources={ref: f"{source.name}（{source.date}）" for ref, source in content.sources.items()})
                 ledger.cases[key] = case
-                detail = f"理專開啟 2330 示範資料 {content.version}。"
+                detail = f"理專開啟 2330 示範資料 {content.version}。發問者代號 {requester_alias}。"
                 if transcript_sha256:
                     detail += f" 本機逐字稿 SHA-256 {transcript_sha256}。"
                 self.workflow.record(change, case, "demo_2330_opened", "A", detail)
-            ledger.active_demo_2330 = key
+            else:
+                if ledger.cases[key].requester_alias != requester_alias:
+                    raise WorkflowError(404, "找不到這筆 2330 示範。")
+                return self.current(key, session)
+            ledger.active_demo_2330_by_requester[requester_alias] = key
         return brief_card(key, session, self.links)
 
     def get(self, key: str) -> DemoSession:
@@ -162,25 +188,62 @@ class TsmcDemo:
     def current(self, key: str, session: DemoSession) -> dict:
         if session.phase == "result":
             return statement_card(key, session, self.links)
+        if session.phase == "judgment":
+            return order_judgment_card(key, session)
         if session.phase == "answers":
             return answers_card(key, session)
         if session.phase == "factors":
             return factors_card(key, session)
         return brief_card(key, session, self.links)
 
-    def text(self, event: str, operation: str, value: str) -> dict:
-        ledger, _ = self.workflow.store.read()
-        if not (key := ledger.active_demo_2330):
-            return demo_card("2330 示範", [line("請先輸入 2330 開啟示範路徑。")], [])
-        return self.press(key, operation, value, event)
+    @staticmethod
+    def active_key(ledger, requester_alias: str) -> str | None:
+        key = ledger.active_demo_2330_by_requester.get(requester_alias)
+        if key is None and (legacy := ledger.active_demo_2330):
+            previous = ledger.cases.get(legacy)
+            if previous is not None and previous.requester_alias == requester_alias:
+                key = legacy
+        return key
 
-    def press(self, key: str, operation: str, value: str, event: str) -> dict:
+    def text(self, event: str, operation: str, value: str, requester_alias: str) -> dict:
+        reply = self.press(None, operation, value, event, requester_alias)
+        return reply or demo_card("2330 示範", [line("請先輸入 2330 開啟示範路徑。")], [])
+
+    def answer_text(self, event: str, value: str, requester_alias: str) -> dict | None:
+        return self.press(None, "demo_answer_text", value, event, requester_alias)
+
+    def save_answer(self, change, case, session: DemoSession, slot: str, value: str) -> None:
+        session.advisor_answers[slot] = value
+        session.requested_answer = None
+        self.workflow.record(change, case, "demo_2330_advisor_answer", "A", f"理專儲存第 {slot} 欄回答。")
+
+    def press(self, key: str | None, operation: str, value: str, event: str, requester_alias: str) -> dict | None:
         with self.workflow.store.change() as change:
-            session = change.ledger.demo_2330.get(key)
-            if session is None:
+            ledger = change.ledger
+            from_text = key is None
+            if from_text:
+                original = ledger.demo_2330_text_cases.get(event)
+                if original is None:
+                    original = next((candidate for candidate, demo in ledger.demo_2330.items()
+                                     if event in demo.events and ledger.cases[candidate].requester_alias == requester_alias), None)
+                if original is not None:
+                    case = ledger.cases.get(original)
+                    session = ledger.demo_2330.get(original)
+                    if case is None or session is None or case.requester_alias != requester_alias:
+                        raise WorkflowError(404, "找不到這筆 2330 示範。")
+                    ledger.demo_2330_text_cases[event] = original
+                    return self.current(original, session)
+                if (key := self.active_key(ledger, requester_alias)) is None:
+                    return None
+            session = ledger.demo_2330.get(key)
+            case = ledger.cases.get(key)
+            if session is None or case is None or case.requester_alias != requester_alias:
                 raise WorkflowError(404, "找不到這筆 2330 示範。")
-            case = change.ledger.cases[key]
-            change.ledger.active_demo_2330 = key
+            if from_text:
+                if operation == "demo_answer_text" and session.phase != "answers":
+                    return None
+                ledger.demo_2330_text_cases[event] = key
+            ledger.active_demo_2330_by_requester[requester_alias] = key
             if operation in {"demo_stages", "demo_stage"}:
                 return self.stages(key, session, value)
             if operation == "demo_edit_q" and value in {"1", "2", "3"}:
@@ -194,6 +257,7 @@ class TsmcDemo:
             if operation == "demo_share_confirm":
                 if session.customer_approved_at is None and session.phase == "result" and value == session.edition:
                     session.customer_approved_at = self.workflow.now()
+                    case.approver_alias = requester_alias
                     self.workflow.record(change, case, "demo_2330_share_approved", "A", f"理專確認 2330 客戶示範簡版。指紋 {value}。")
                 if session.customer_approved_at is not None:
                     return self.customer_card(key, session)
@@ -214,22 +278,54 @@ class TsmcDemo:
                 session.phase = "answers"
                 self.workflow.record(change, case, "demo_2330_factors", "A", "理專查看四個因子的上下緣與排除理由。")
             elif operation == "demo_answer_prompt" and session.phase == "answers":
-                return answers_card(key, session, value)
-            elif operation == "demo_answer_write" and session.phase == "answers":
-                answer = re.fullmatch(r"([1-4])\s+(\S.{0,199})", value.strip(), re.DOTALL)
-                if answer is None or flagged(answer[2]):
-                    raise WorkflowError(422, "請輸入「2330 回答 1 你的回答」，欄位用 1 到 4。")
-                session.advisor_answers[answer[1]] = answer[2]
-                self.workflow.record(change, case, "demo_2330_advisor_answer", "A", f"理專儲存第 {answer[1]} 欄回答。")
-            elif operation == "demo_verify" and session.phase == "answers" and len(session.advisor_answers) == 4:
+                if value not in ANSWER_SLOTS:
+                    raise WorkflowError(422, "請點選第 1 到 4 欄。")
+                session.requested_answer = value
+                session.events.add(event)
+                return {"type": "text", "text": f"請直接輸入第 {value} 欄的內容"}
+            elif operation in {"demo_answer_write", "demo_answer_text"} and session.phase == "answers":
+                answer = value.strip()
+                if operation == "demo_answer_write":
+                    explicit = re.fullmatch(r"([1-4])\s+(\S.*)", answer, re.DOTALL)
+                    if explicit is None:
+                        raise WorkflowError(422, "請直接輸入回答，或用「2330 回答 1 你的回答」指定欄位。")
+                    slot, answer = explicit.groups()
+                else:
+                    slot = session.requested_answer or next((n for n in ANSWER_SLOTS if n not in session.advisor_answers), None)
+                    if slot is None:
+                        return answers_card(key, session)
+                if not 0 < len(answer) <= 200 or flagged(answer):
+                    raise WorkflowError(422, "請直接輸入 1 到 200 字的研究回答。")
+                self.save_answer(change, case, session, slot, answer)
+            elif (session.phase == "answers" and (operation == "demo_apply_answers" or
+                    (operation == "demo_verify" and all(slot in session.advisor_answers for slot in ANSWER_SLOTS)))):
+                if operation == "demo_apply_answers":
+                    suggestions = session.content.analysis.suggested_answers or load_demo()[0].analysis.suggested_answers
+                    if suggestions is None:
+                        raise WorkflowError(503, "示範建議答案暫時無法讀取，請直接輸入回答。")
+                    for slot, suggestion in zip(ANSWER_SLOTS, suggestions, strict=True):
+                        if slot not in session.advisor_answers:
+                            self.save_answer(change, case, session, slot, suggestion)
+                session.phase = "judgment" if session.content.order_scenario else "result"
+                session.requested_answer = None
+                detail = "理專套用隊友核心問題拆解的示範建議答案，已填欄位照留。" if operation == "demo_apply_answers" else "理專確認四欄回答。"
+                self.workflow.record(change, case, "demo_2330_answers_confirmed", "A", detail)
+            elif (operation == "demo_order_judgment" and session.phase == "judgment"
+                  and (order := session.content.order_scenario) and value in order.options):
+                session.order_judgment = value
                 session.phase = "result"
-                self.workflow.record(change, case, "demo_2330_result", "A", f"理專確認四欄回答。示範資料指紋 {session.edition}。",
+                self.workflow.record(change, case, "demo_2330_order_judgment", "A", f"理專選擇「{order.options[value].label}」。",
                                      mode="local_rules")
             elif operation == "demo_back":
-                session.phase = {"result": "answers", "answers": "factors", "factors": "brief", "brief": "brief"}[session.phase]
+                session.requested_answer = None
+                result_parent = "judgment" if session.content.order_scenario else "answers"
+                session.phase = {"result": result_parent, "judgment": "answers", "answers": "factors",
+                                 "factors": "brief", "brief": "brief"}[session.phase]
                 self.workflow.record(change, case, "demo_2330_back", "A", "理專返回 2330 示範前一步。")
             else:
                 return self.current(key, session)
+            if session.phase == "result" and operation in {"demo_verify", "demo_apply_answers", "demo_order_judgment"}:
+                self.workflow.record(change, case, "demo_2330_result", "A", f"示範資料指紋 {session.edition}。", mode="local_rules")
             session.events.add(event)
             return self.current(key, session)
 
@@ -250,7 +346,7 @@ class TsmcDemo:
         if value == "anchor":
             body = [line("同業市場數據比較，不構成投資建議")]
             if not session.content.peer_multiples:
-                body.append(line("資料不足。這份拆解沒有同業倍數。"))
+                body.append(line("示範版只列同業倍數，不給目標價。這份拆解沒有同業倍數。"))
             else:
                 body.append(columns("同業", "本益比", "股價營收比"))
             for row in session.content.peer_multiples:
@@ -260,7 +356,17 @@ class TsmcDemo:
         if value:
             item = next((stage for stage in session.content.stages if stage.id == value), None)
             if item:
-                return demo_card(item.title, [line(item.status), *(line(text) for text in item.lines)], [action("返回六階段", "demo_stages", key)])
+                body = [line(item.status), *(line(text) for text in item.lines)]
+                buttons = []
+                if item.id == "prep" and item.lines:
+                    body[1]["weight"] = "bold"
+                    buttons.append(action("回到三件事", "demo_brief", key))
+                if item.id == "model" and session.content.quarterly_statement:
+                    buttons.append(uri("開啟季度損益表", self.links.issue("tsmc-brief", key) + "#quarterly-statement"))
+                if item.id == "article":
+                    buttons.append(uri("開啟研究報告", self.links.issue("tsmc-brief", key)))
+                buttons.append(action("返回六階段", "demo_stages", key))
+                return demo_card(item.title, body, buttons)
         return demo_card("2330 六階段", [line(f"{item.title} · {item.status}") for item in session.content.stages],
                          [*(action(item.title, "demo_stage", key, item.id) for item in session.content.stages),
                           action("返回三題總覽", "demo_brief", key)])

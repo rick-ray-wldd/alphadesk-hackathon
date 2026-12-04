@@ -28,7 +28,9 @@ def valid_signature(body: bytes, key: bytes, presented: str) -> bool:
 
 
 class GatewayError(Exception):
-    pass
+    def __init__(self, message: str = "", *, status_code: int | None = None):
+        super().__init__(message)
+        self.status_code = status_code
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -48,13 +50,13 @@ def send_line_request(url: str, token: bytes, body: bytes, *, content_type: str 
     try:
         with opener.open(request, timeout=5) as response:
             if response.status != 200:
-                raise GatewayError("LINE 傳輸未被接受。")
+                raise GatewayError("LINE 傳輸未被接受。", status_code=response.status)
             return response.read()
     except HTTPError as error:
         with error:
             if retry_key and error.code == 409 and error.headers.get("X-Line-Accepted-Request-Id"):
                 return b""
-        raise GatewayError("LINE 傳輸未被接受。") from None
+        raise GatewayError("LINE 傳輸未被接受。", status_code=error.code) from None
     except (URLError, OSError, HTTPException, ValueError):
         raise GatewayError("LINE 傳輸失敗。") from None
 
