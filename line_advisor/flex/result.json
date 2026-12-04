@@ -1,0 +1,56 @@
+{
+  "type": "flex",
+  "altText": "理專研究摘要已確認",
+  "contents": {
+    "type": "bubble",
+    "body": {
+      "type": "box",
+      "layout": "vertical",
+      "spacing": "md",
+      "contents": [
+        {
+          "type": "text",
+          "text": "${heading}",
+          "weight": "bold",
+          "size": "xl",
+          "wrap": true,
+          "color": "#164B3B"
+        },
+        {
+          "type": "text",
+          "text": "${topic}",
+          "weight": "bold",
+          "wrap": true
+        },
+        {
+          "type": "text",
+          "text": "${summary}",
+          "wrap": true
+        },
+        {
+          "type": "text",
+          "text": "${facts}",
+          "size": "sm",
+          "wrap": true
+        }
+      ]
+    },
+    "footer": {
+      "type": "box",
+      "layout": "vertical",
+      "spacing": "sm",
+      "contents": [
+        {
+          "type": "button",
+          "style": "primary",
+          "color": "#164B3B",
+          "action": {
+            "type": "uri",
+            "label": "開啟研究報告",
+            "uri": "${report_url}"
+          }
+        }
+      ]
+    }
+  }
+}

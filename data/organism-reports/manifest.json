@@ -1,0 +1,247 @@
+{
+  "revision": "b42ab01ca6d842dad4ccc3313ff0c29924520f2d",
+  "author": "zyaoceng",
+  "url": "https://zyaoceng.github.io/organism/",
+  "reports": [
+    {
+      "id": "OR01",
+      "topic": "功率半導體",
+      "date": "2026-07-11",
+      "source_path": "01_功率半導體/功率半導體_社團投影版_2026-07-11.html",
+      "source_sha256": "c91fc0d1c0ac5102c9e569aae24e589291f6afa286b154cf50e5caced7b494a6",
+      "text": "text/OR01.txt"
+    },
+    {
+      "id": "OR02",
+      "topic": "功率半導體",
+      "date": "2026-07-11",
+      "source_path": "01_功率半導體/功率半導體_講者完整版_2026-07-11.html",
+      "source_sha256": "15f929a579ecfe0358b791be4ab17a7ae1d255f53c2aef9d804379dd51e011cd",
+      "text": "text/OR02.txt"
+    },
+    {
+      "id": "OR03",
+      "topic": "功率半導體",
+      "date": "2026-07-11",
+      "source_path": "01_功率半導體/功率半導體_進階QA四題_2026-07-11.html",
+      "source_sha256": "689a862f7aba8f18d3bb621c52a72c8bdd6796e716f0fd0eba4e30849783d8f6",
+      "text": "text/OR03.txt"
+    },
+    {
+      "id": "OR04",
+      "topic": "ASIC 產業",
+      "date": "2026-07-19",
+      "source_path": "02_ASIC/ASIC 主講者講稿.pdf",
+      "source_sha256": "56840de1f5233287dc0e6636df4254769f7cccbcd1879355181716a079c3cd32",
+      "text": "text/OR04.txt"
+    },
+    {
+      "id": "OR05",
+      "topic": "ASIC 產業",
+      "date": "2026-07-19",
+      "source_path": "02_ASIC/ASIC 產業講解.pdf",
+      "source_sha256": "7082036f706d4e4e4802ff93edff9d388cad0804aea7dab5f93d9981b19a34c4",
+      "text": "text/OR05.txt"
+    },
+    {
+      "id": "OR06",
+      "topic": "光通訊",
+      "date": "2026-07-25",
+      "source_path": "03_光通訊/講義/光通訊_對內完整版_2026-07-25.html",
+      "source_sha256": "d99cde8c51bdb44c3dae0aca8b891e95e8d0b1787550ae5a9bd46f939ef9ca2f",
+      "text": "text/OR06.txt"
+    },
+    {
+      "id": "OR07",
+      "topic": "光通訊",
+      "date": "2026-07-30",
+      "source_path": "03_光通訊/講義/光通訊_對內完整版v2_2026-07-30.html",
+      "source_sha256": "3096815d1dde89c2ee7586cb4bf7604e49e4b518edcbce0a3cbbef4e026d2a15",
+      "text": "text/OR07.txt"
+    },
+    {
+      "id": "OR08",
+      "topic": "光通訊",
+      "date": "2026-07-26",
+      "source_path": "03_光通訊/講義/光通訊產業_故事線_2026-07-26.html",
+      "source_sha256": "d1d00c413834b9a3ae83f3762426f14ee880fd8536af9c1323e7ef323b71ad91",
+      "text": "text/OR08.txt"
+    },
+    {
+      "id": "OR09",
+      "topic": "光通訊",
+      "date": "2026-07-26",
+      "source_path": "03_光通訊/講義/光通訊產業_故事線_2026-07-26.md",
+      "source_sha256": "966ec2fbd1e82df3188e6e6f2d39c512e388f195ccf2fd5b0ea2598688232aa3",
+      "text": "text/OR09.txt"
+    },
+    {
+      "id": "OR10",
+      "topic": "光通訊",
+      "date": "2026-07-31",
+      "source_path": "03_光通訊/講義/光通訊產業深度報告_2026-07-31.pdf",
+      "source_sha256": "416d98b1948fe5204dd2648b787e2e01243f7eae63e3c9056a3ebc561bd0a397",
+      "text": "text/OR10.txt"
+    },
+    {
+      "id": "OR11",
+      "topic": "記憶體",
+      "date": "2026-08-15",
+      "source_path": "04_記憶體/記憶體_社團版_2026-08-15.html",
+      "source_sha256": "a79ba806100008cdedd87ee5462c3235352c2446654624676d3e0c9b89efdc4f",
+      "text": "text/OR11.txt"
+    },
+    {
+      "id": "OR12",
+      "topic": "記憶體",
+      "date": "2026-08-16",
+      "source_path": "04_記憶體/記憶體_社團版_2026-08-16.html",
+      "source_sha256": "70b95f84191f52b79acb971f599801ede6b0cc8ee78384f0370773b211e5a2e0",
+      "text": "text/OR12.txt"
+    },
+    {
+      "id": "OR13",
+      "topic": "800VDC 資料中心供電",
+      "date": "2026-08-16",
+      "source_path": "05_800VDC/2301_ballot_20260816.html",
+      "source_sha256": "2680d127ea224c31f06f78290893afc03a7c8084351e341436659e6fcbc09535",
+      "text": "text/OR13.txt"
+    },
+    {
+      "id": "OR14",
+      "topic": "800VDC 資料中心供電",
+      "date": "2026-08-16",
+      "source_path": "05_800VDC/2308_ballot_20260816.html",
+      "source_sha256": "0a3fe2ea7abc015c178303edb4dfcbcec4c3a01d72ccb43749f84decca0ffb42",
+      "text": "text/OR14.txt"
+    },
+    {
+      "id": "OR15",
+      "topic": "800VDC 資料中心供電",
+      "date": "2026-08-20",
+      "source_path": "05_800VDC/800VDC_七檔整合對內報告_2026-08-20.html",
+      "source_sha256": "161b16449eebafb7c32c4eb09ba7ab0bb7576b45ccbda2ff12963a1cff52ab8e",
+      "text": "text/OR15.txt"
+    },
+    {
+      "id": "OR16",
+      "topic": "800VDC 資料中心供電",
+      "date": "2026-08-17",
+      "source_path": "05_800VDC/800VDC_社團版_2026-08-17.html",
+      "source_sha256": "86fa27d83fd6341e7c7123de3ec9446ab6e29e4cd2d6fd80e998ba30b010ada8",
+      "text": "text/OR16.txt"
+    },
+    {
+      "id": "OR17",
+      "topic": "800VDC 資料中心供電",
+      "date": "2026-08-18",
+      "source_path": "05_800VDC/800VDC_社團版_2026-08-18.html",
+      "source_sha256": "98c29f2da92a764b64131aca018d6c32b157a6b84cab73fd6bf8745a43b63fe8",
+      "text": "text/OR17.txt"
+    },
+    {
+      "id": "OR18",
+      "topic": "800VDC 資料中心供電",
+      "date": "2026-08-20",
+      "source_path": "05_800VDC/800VDC_第二批_IFX_NVTS_ON_2026-08-20.html",
+      "source_sha256": "3ab2ec18994e976ee23219aae7a2d8c240141173ccebbb508efb1013607185aa",
+      "text": "text/OR18.txt"
+    },
+    {
+      "id": "OR19",
+      "topic": "800VDC 資料中心供電",
+      "date": "2026-08-17",
+      "source_path": "05_800VDC/800VDC對內報告_2026-08-17.html",
+      "source_sha256": "387b88c664296fc44da97d1ac67540ce04f9d3688c76bb508e0c1712cb923044",
+      "text": "text/OR19.txt"
+    },
+    {
+      "id": "OR20",
+      "topic": "800VDC 資料中心供電",
+      "date": "2026-08-19",
+      "source_path": "05_800VDC/IFX_ballot_20260819.html",
+      "source_sha256": "d6a5727b5a16d6bd0467a6b9c0ee8396db3cff55d46ac1de233a792309b7d099",
+      "text": "text/OR20.txt"
+    },
+    {
+      "id": "OR21",
+      "topic": "800VDC 資料中心供電",
+      "date": "2026-08-16",
+      "source_path": "05_800VDC/MPWR_ballot_20260816.html",
+      "source_sha256": "5b1c22e5565b308ec47a61d7805bfa124d5c8d69c82fe40ca607cd9d52014d6e",
+      "text": "text/OR21.txt"
+    },
+    {
+      "id": "OR22",
+      "topic": "800VDC 資料中心供電",
+      "date": "2026-08-19",
+      "source_path": "05_800VDC/NVTS_ballot_20260819.html",
+      "source_sha256": "4a4ce4c8238057de4d013cf3d4a5033dadd1b14c42a91ec7c550edab2d1fdc48",
+      "text": "text/OR22.txt"
+    },
+    {
+      "id": "OR23",
+      "topic": "800VDC 資料中心供電",
+      "date": "2026-08-19",
+      "source_path": "05_800VDC/ON_ballot_20260819.html",
+      "source_sha256": "b76b4fd0d85b5241d8bfe423ffb572f482369880ef30368e64542bcb4d2706a4",
+      "text": "text/OR23.txt"
+    },
+    {
+      "id": "OR24",
+      "topic": "800VDC 資料中心供電",
+      "date": "2026-08-16",
+      "source_path": "05_800VDC/VRT_ballot_20260816.html",
+      "source_sha256": "b47c61ee69a64bf0d8b163a6eae27ddade5ab4828760740daed55c32a8a2b912",
+      "text": "text/OR24.txt"
+    },
+    {
+      "id": "OR25",
+      "topic": "IC 載板",
+      "date": "2026-07",
+      "source_path": "06_IC載板/IC載板產業分析_欣興-景碩-南電-臻鼎KY_2026-07.pdf",
+      "source_sha256": "f140ab772cdf7d94f429394bb589ea7d29722399bc5bea3df3c2c245c5a061c7",
+      "text": "text/OR25.txt"
+    },
+    {
+      "id": "OR26",
+      "topic": "CPU 產業",
+      "date": "2026-08-08",
+      "source_path": "07_CPU/CPU產業分析_Intel-AMD-Qualcomm-Arm-嘉澤_2026-08-08.pdf",
+      "source_sha256": "19f7baea506c743877b084df2beb91686d4fed641d4c053c3e9f45954bd55d2a",
+      "text": "text/OR26.txt"
+    },
+    {
+      "id": "OR27",
+      "topic": "資料中心散熱",
+      "date": "2026-07",
+      "source_path": "08_資料中心散熱/資料中心散熱_主題投資投影片_2026-07.pdf",
+      "source_sha256": "dbe934cc7e0309d3a93b4831e47d840d8aa0afa302e576829b92f235c0836a14",
+      "text": "text/OR27.txt"
+    },
+    {
+      "id": "OR28",
+      "topic": "AVGO 博通個股研究",
+      "date": "2026-08-22",
+      "source_path": "09_AVGO/AVGO_Broadcom個股研究報告_完整版_2026-08-22.pdf",
+      "source_sha256": "2325265d3096e671dbe58cb366bdbfe2a7f435efd447e73a887cced30df2b099",
+      "text": "text/OR28.txt"
+    },
+    {
+      "id": "OR29",
+      "topic": "800VDC 資料中心供電",
+      "date": "2026-09-14",
+      "source_path": "800vdc-presentation-2026-09-14.pdf",
+      "source_sha256": "ad2c9194ece4080643e1cad69074e6c86bcc17090ac3485501111b7e6f5377bf",
+      "text": "text/OR29.txt"
+    },
+    {
+      "id": "OR30",
+      "topic": "光寶科技情境研究",
+      "date": "2026-11-23",
+      "source_path": "liteon-2028-scenarios-v2_1.html",
+      "source_sha256": "804bf2aafc2337eebc61c2ec2298d44f81532da5e9301a82b956ef0a84d07fd0",
+      "text": "text/OR30.txt"
+    }
+  ]
+}

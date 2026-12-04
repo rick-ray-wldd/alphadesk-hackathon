@@ -1,0 +1,26 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+credentials
+.aws/
+
+# Local dependencies and caches
+node_modules/
+__pycache__/
+.venv/
+/.m4-state/
+/.line-state/
+/vendor/domain-alpha-mcp/dist/
+
+# Data exports and snapshots
+/data/exports/
+/data/snapshots/
+/data/mock/generated/
+snapshots/
+*.snapshot
+*.snapshot.*
+*.dump
+*.sqlite
+*.sqlite3

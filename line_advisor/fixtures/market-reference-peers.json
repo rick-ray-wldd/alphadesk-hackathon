@@ -1,0 +1,29 @@
+{
+  "reviewed_on": "2026-12-03",
+  "companies": {
+    "2330": {"name": "台積電", "basis": "專業晶圓代工", "source": "https://www.tsmc.com/english/aboutTSMC/company_profile"},
+    "2303": {"name": "聯電", "basis": "專業晶圓代工與特殊製程", "source": "https://www.umc.com/en/About/about_overview"},
+    "5347": {"name": "世界先進", "basis": "專業晶圓代工與特殊製程", "source": "https://investors.gf.com/static-files/ef3116da-5334-46e0-9b6c-56d3e67b1b92#page=13"},
+    "GFS": {"name": "GlobalFoundries", "basis": "專業晶圓代工與特殊製程", "source": "https://gf.com/about-gf/"},
+    "2454": {"name": "聯發科", "basis": "無晶圓廠 IC 設計，提供行動與連網系統單晶片", "source": "https://www.mediatek.com/company/discover"},
+    "QCOM": {"name": "Qualcomm", "basis": "行動系統單晶片與連網晶片設計", "source": "https://www.qualcomm.com/products"},
+    "2379": {"name": "瑞昱", "basis": "通訊網路與多媒體 IC 設計", "source": "https://www.realtek.com/Article/Index?menu_id=305"},
+    "3034": {"name": "聯詠", "basis": "無晶圓廠 IC 設計，提供顯示與影音系統單晶片", "source": "https://www.novatek.com.tw/en-global/Html/aboutus_overview"},
+    "2317": {"name": "鴻海", "basis": "電子產品設計與製造服務", "source": "https://www.honhai.com.tw/en-us/products-and-services"},
+    "2324": {"name": "仁寶", "basis": "電腦與電子產品設計和製造", "source": "https://www.compal.com/en-us/investor-relations/company-info/"},
+    "4938": {"name": "和碩", "basis": "電子產品設計製造，涵蓋資料中心伺服器", "source": "https://svr.pegatroncorp.com/company"},
+    "3231": {"name": "緯創", "basis": "電腦、伺服器與電子產品設計製造", "source": "https://www.wistron.com/en/AboutWistron/CompanyProfile"},
+    "JBL": {"name": "Jabil", "basis": "電子產品設計和製造服務", "source": "https://jabil.com/capability/electronics.html"},
+    "NVDA": {"name": "NVIDIA", "basis": "資料中心加速運算與網路晶片", "source": "https://www.nvidia.com/en-us/data-center/"},
+    "AVGO": {"name": "Broadcom", "basis": "資料中心網路與客製化加速晶片", "source": "https://www.broadcom.com/solutions/ai-solutions/ai-infrastructure"},
+    "AMD": {"name": "AMD", "basis": "資料中心處理器與加速運算晶片", "source": "https://www.amd.com/en/products/accelerators/instinct.html"},
+    "MRVL": {"name": "Marvell", "basis": "資料中心客製化與網路晶片", "source": "https://www.marvell.com/ai-data-center/custom-silicon.html"}
+  },
+  "peers": {
+    "2330": ["2303", "5347", "GFS"],
+    "2454": ["QCOM", "2379", "3034"],
+    "2317": ["2324", "4938", "3231", "JBL"],
+    "NVDA": ["AMD", "AVGO", "MRVL"],
+    "AVGO": ["MRVL", "NVDA", "AMD"]
+  }
+}

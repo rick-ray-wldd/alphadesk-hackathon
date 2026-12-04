@@ -1,0 +1,14 @@
+{
+  "topic": "台積電｜本季 EPS 研究",
+  "evidence_version": "tsmc-eps-synthetic-v1",
+  "sources": {
+    "A": "合成試算 A · 模擬季報 EPS 欄（本場示範資料集）",
+    "B": "合成試算 B · 模擬共識 EPS 欄（本場示範資料集）"
+  },
+  "review_examples": {
+    "returned": "偵測到『建議買進』等推薦用語，退回。請改成研究摘要並補齊出處。",
+    "passed": "修正版已改成研究摘要。模擬 EPS、模擬共識與差額均可追溯。"
+  },
+  "sample_eps_twd": "12.10",
+  "sample_consensus_twd": "11.80"
+}

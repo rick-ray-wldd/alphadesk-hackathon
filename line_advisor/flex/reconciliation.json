@@ -1,0 +1,27 @@
+{
+  "type": "flex",
+  "altText": "${heading}",
+  "contents": {
+    "type": "bubble",
+    "body": {
+      "type": "box",
+      "layout": "vertical",
+      "spacing": "md",
+      "contents": [
+        {"type": "text", "text": "${heading}", "weight": "bold", "size": "xl", "color": "#164B3B", "wrap": true},
+        {"type": "text", "text": "${topic}", "weight": "bold", "wrap": true},
+        {"type": "text", "text": "${comparison}", "wrap": true},
+        {"type": "text", "text": "${accuracy}", "size": "sm", "wrap": true},
+        {"type": "text", "text": "${sources}", "size": "sm", "wrap": true},
+        {"type": "text", "text": "${disclaimer}", "size": "sm", "color": "#4C6155", "wrap": true}
+      ]
+    },
+    "footer": {
+      "type": "box",
+      "layout": "vertical",
+      "contents": [
+        {"type": "button", "action": {"type": "uri", "label": "查閱鎖定與對帳收據", "uri": "${audit_url}"}}
+      ]
+    }
+  }
+}

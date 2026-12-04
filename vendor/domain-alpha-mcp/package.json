@@ -1,0 +1,65 @@
+{
+  "name": "domain-alpha-mcp",
+  "version": "0.1.2",
+  "description": "把你的產業經驗變成可以對帳的投資問題：個股研究 workflow 的 MCP 伺服器與命令列（備料、核心問題拆解、營收模型、估值、報告、預期差帳本）。",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "domain-alpha": "dist/cli.js",
+    "domain-alpha-mcp": "dist/mcp/stdio.js",
+    "domain-alpha-http": "dist/mcp/http.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "data",
+    "README.md",
+    "docs",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "cli": "tsx src/cli.ts",
+    "mcp": "tsx src/mcp/stdio.ts",
+    "http": "tsx src/mcp/http.ts",
+    "backtest": "tsx scripts/backtest-basket.ts",
+    "prepare": "npm run build",
+    "prepublishOnly": "npm run typecheck && npm test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zyaoceng/domain-alpha-mcp.git"
+  },
+  "homepage": "https://github.com/zyaoceng/domain-alpha-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/zyaoceng/domain-alpha-mcp/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "equity-research",
+    "earnings",
+    "sec-edgar",
+    "investing"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "exceljs": "^4.4.0",
+    "express": "^5.2.1",
+    "fast-xml-parser": "^5.12.1",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^5.0.0"
+  }
+}

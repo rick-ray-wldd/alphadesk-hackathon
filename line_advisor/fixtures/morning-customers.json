@@ -1,0 +1,10 @@
+{
+  "synthetic": true,
+  "customers": [
+    {"code": "SYN-01", "holdings": ["2454"], "events": [{"kind": "bond_maturity", "days_from_today": 0}]},
+    {"code": "SYN-02", "holdings": ["2330"], "events": [{"kind": "fund_distribution", "days_from_today": 0}]},
+    {"code": "SYN-03", "holdings": ["2317"], "events": [{"kind": "kyc_expiry", "days_from_today": 0}]},
+    {"code": "SYN-04", "holdings": ["AVGO"], "events": []},
+    {"code": "SYN-05", "holdings": ["NVDA"], "events": [{"kind": "kyc_expiry", "days_from_today": 14}]}
+  ]
+}

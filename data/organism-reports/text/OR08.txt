@@ -1,0 +1,135 @@
+← 回目錄 03_光通訊／講義
+光通訊產業全景故事線：從「銦」到 GPU
+一條供應鏈，六個標的，一個瓶頸（2026/7/26 整理）
+需求聚焦：不談技術實作，只講每支個股的當家產品、市佔/排名、在鏈中的位置，以及目前戰況。標的：AAOI、AXTI、LITE、COHR、VECO、AIXTRON（你寫的 aiixy）、日本酸素（Nippon Sanso）。
+一句話結論
+AI 的瓶頸正在往下游移動：GPU → HBM/CoWoS → 現在是「光」。而「光」做不在矽上，只能長在 III-V 化合物半導體（InP、GaAs）上。2026/3/2 輝達一次砸 40 億美元綁住 Coherent＋Lumentum，等於官方認證：InP（基板＋雷射產能）就是這一輪的 CoWoS。這條鏈越上游、越獨佔的環節，這一年股價漲得越兇——因為那裡才是真正卡住的地方。
+一、五篇文章，串成一條故事線
+我沿著供應鏈由「催化事件 → 需求 → 上游卡點 → 賣鏟人 → 下游股戰」挑了 5 篇，剛好接成一條線：
+催化事件〔Futurum, 3/3〕 — 〈NVIDIA's $4B Optics Bet Signals Photonics as AI's Next Bottleneck〉。輝達 $2B×2 投資 Coherent、Lumentum，把光學定調為「決定 AI 擴張速度的閘門」，並直接點名「InP is the new CoWoS」。
+需求規模〔TrendForce, 4/20〕 — 2026 年 AI 光收發模組市場上看 $26B、年增約 60%（2025 為 $16.5B）；並明講「零組件短缺」才是產能擴張的主要瓶頸。
+上游卡點＋地緣〔DigiTimes, 6月〕 — 中國對 InP 基板出口「鬆綁不足」，供應鏈搶著鎖 2027 年供給。這是把「瓶頸」從物理產能升級成出口許可證的關鍵一篇。
+賣鏟人〔PhotonCap, 4/26〕 — 〈The 6 Companies Behind Coherent and Lumentum〉。市場先重估模組（2024），再往下挖一層問「Coherent 的 InP 產能哪來？」→ 磊晶設備層（AXT、Aixtron、Veeco、Riber…）2025 下半年起才被重估。
+下游股戰〔Seeking Alpha / AOL, 2026〕 — 〈Which Optics Stock Dominated 2026: AAOI, Lumentum, Coherent〉＋〈AAOI: The Laser Bottleneck Winner〉。把三檔模組/雷射股的漲幅與基本面擺上檯面。
+故事線本身： 輝達的 GPU 越堆越多，GPU 之間要靠「光」互連（銅線在 800Gbps 撞牆）→ 光要靠 InP 雷射 → InP 雷射要靠磊晶設備長在 InP 基板上 → InP 基板九成掐在三家手裡、且大半在中國生產受出口管制。於是輝達乾脆拿錢往下游把產能「預定」下來。這條鏈從頭到尾只有一個字卡著：InP。
+二、上游 → 下游 全景圖（每個標的都標好位置）
+┌──────────────────────────────────────────────────────────────────────────┐
+│ L0 原料 / 地緣 銦(In) —— 中國主導供應、對 InP 基板實施出口管制 │
+├──────────────────────────────────────────────────────────────────────────┤
+│ L1 基板 (晶圓) ★AXTI(#2,~40%,中國製) Sumitomo(#1,~40%) JX Metals(#3) │
+│ 三家合計 InP 基板 80–90%；4吋→6吋轉換中 │
+├──────────────────────────────────────────────────────────────────────────┤
+│ L2 磊晶原料/氣體 ★日本酸素 Nippon Sanso(Matheson)：磷化氫/砷化氫/前驅物 │
+│ + 純化設備；同層 Air Liquide、Linde │
+├──────────────────────────────────────────────────────────────────────────┤
+│ L3 磊晶/製程設備 MOCVD：★AIXTRON(G10-AsP,先進光子MOCVD 70–90%) ★VECO │
+│ （賣鏟人） MBE：Riber、Veeco｜後段：Oxford Instruments｜磊晶代工：IQE│
+├──────────────────────────────────────────────────────────────────────────┤
+│ L4 雷射晶片/光引擎 ★COHR(EML/InP,垂直整合) ★LITE(高功率CW雷射/CPO外部光源) │
+│ ★AAOI(自製InP雷射)｜同層 Broadcom、Sumitomo │
+├──────────────────────────────────────────────────────────────────────────┤
+│ L5 收發模組 / CPO ★AAOI、★COHR、★LITE｜中國雙雄 InnoLight、Eoptolink │
+│ 800G/1.6T 可插拔 → 共封裝光學(CPO) │
+├──────────────────────────────────────────────────────────────────────────┤
+│ L6 交換器 / 系統 NVIDIA（Quantum-X / Spectrum-X Photonics, CPO） │
+│ （需求方） 雲端大廠：Microsoft、Amazon、Meta、Google │
+└──────────────────────────────────────────────────────────────────────────┘
+↑ 越往上（L0–L3）越獨佔、這一年股價越噴；↓ 越往下越競爭、但營收體量最大
+三、逐檔拆解：當家產品 × 市佔/排名 × 位置 × 現況
+上游材料層
+標的
+鏈中位置
+當家產品
+市佔 / 排名
+現況（2026）
+日本酸素 Nippon Sanso（4091.T，透過美國子公司 Matheson）
+L2 原料/氣體
+MOCVD 用磷化氫(PH₃)、砷化氫(AsH₃)、矽烷；金屬有機前驅物(TMGa/TMAl)；NANOCHEM 純化器
+半導體特氣寡佔（與 Air Liquide、Linde 並列）；化合物半導體特氣關鍵供應
+最上游「賣水人」——InP/GaAs 磊晶每擴一分產能，就多消耗一分特氣；受惠但單一產品營收占比低、股性最溫和
+AXTI（AXT Inc.）
+L1 基板
+InP 基板（另有 GaAs、Ge）
+InP 基板全球第 2、約 40%；與 Sumitomo(#1) 合計約 80%，加 JX Metals 三家 80–90%
+這輪最極端的標的：1 年股價約 +5,300%（$2→$70–80 區間），市值約 $42.3 億；InP 在手訂單創 $60M 紀錄、2025Q3 InP 營收 QoQ +250%；2025 底、2026/4 連續募資擴產（4 月約 5.5 億美元）。罩門＝在中國生產、卡出口許可（公司自稱「出口許可是目前最大挑戰」）
+設備層（賣鏟人 / picks & shovels）
+標的
+鏈中位置
+當家產品
+市佔 / 排名
+現況（2026）
+AIXTRON（AIXA.DE；美股 ADR＝你寫的 aiixy）
+L3 MOCVD
+G10-AsP MOCVD（長 InP/GaAs 磊晶）
+先進光子 MOCVD ~70–90%，量產機台實質雙寡頭之首；市值約 $61.3 億（六檔設備商最大）
+5/19 公告收到 Lumentum 多筆 G10-AsP 訂單擴 InP 產能——直接卡在「輝達→Lumentum→AIXTRON」這條金流上；1 年股價約 +331%
+VECO（Veeco）
+L3 設備（MOCVD+MBE+後段）
+Lumina MOCVD、Spector 離子束沉積(IBD)、WaferEtch 濕製程
+MOCVD 與 AIXTRON 合計約市場 55–65% 營收；MBE 次於 Riber
+5/5 公告 InP 雷射相關訂單 >$2.5 億；自估 InP 雷射設備 TAM 約 $20 億；1/27 與 imec 交付 300mm BTO（氧化物調變器）MBE，切入下一代；1 年約 +171%，市值約 $31 億
+（延伸）Riber / IQE / Oxford Instruments
+L3
+Riber＝量產級 MBE 龍頭；IQE＝磊晶晶圓代工；Oxford＝後段電漿蝕刻/鍍膜（Coherent 6 吋線在用）
+各為所在利基近獨佔
+皆隨 6 吋 InP 擴產同步受惠；為完整鏈補位，非你清單標的
+雷射晶片 / 模組層（下游）
+標的
+鏈中位置
+當家產品
+市佔 / 排名
+現況（2026）
+COHR（Coherent）
+L4 雷射＋L5 模組＋CPO
+InP EML 雷射（已出 200G EML）、1.6T 收發模組、CPO 整合、光纖對接
+EML/InP 雷射與模組第一梯隊；資料中心與通訊龍頭之一
+拿輝達 $2B；FQ3 營收 $18.06 億(+21%)；資料中心 +23% 但受 InP 雷射產能卡住；InP 產能年增 3 倍仍不夠，德州 Sherman 拉6 吋新線；產能展望到 2028
+LITE（Lumentum）
+L4 雷射（＋L5、OCS 交換）
+高功率 CW 雷射（CPO 外部光源）、InP 元件、光學電路交換器(OCS)
+CPO 外部光源雷射要角；EML 第一梯隊
+拿輝達 $2B；FQ2 營收 $6.655 億(+66%)；OCS 在手訂單 >$4 億；擴 San Jose InP 廠；向 AIXTRON、Veeco 下設備單
+AAOI（Applied Optoelectronics）
+L4 自製雷射＋L5 模組（垂直整合）
+800G/1.6T 收發模組；自家 InP 雷射晶片；新推 SiPh/CPO 用超高功率雷射
+從邊緣玩家翻身為「缺雷射時代」的黑馬；模組非龍頭但自給雷射是差異化
+YTD 約 +441%；全年營收指引 >$10 億；與 Microsoft 深度合作；產能規劃 800G/1.6T 由月 10 萬 →2027 中 93 萬顆；瓶頸從「缺雷射」變成「自家產能夠不夠」
+中國變數（同層對手）： 模組端真正的量在 InnoLight（中際旭創）與 Eoptolink（新易盛）——全球 800G/1.6T 出貨龍頭；基板端則是中國握有 InP 出口閥門。整條鏈是「美系往上游重押、中系握量與原料閘門」的對峙。
+四、輝達 40 億美元「鎖住產能」到底鎖了什麼？
+事件： 2026/3/2，輝達與 Coherent、Lumentum 各簽多年策略夥伴，各投 $2B（合計 $4B），外加數十億美元採購承諾＋未來產能優先取得權，同時小額投資 Scintil Photonics、Ayar Labs。
+「鎖產能」的三層含義：
+把稀缺的 InP 雷射產能變成「輝達優先」。 資金＋長約採購承諾＝先卡位。市場解讀是：輝達拿到優先產能後，對手要排到 2027 年以後（TechTimes 標題直接寫「Nvidia's $4B laser lockup pushes rivals past 2027」）。輝達的採購決策，實質上設定了整個 AI 基建的產能天花板。
+同一套「CoWoS 劇本」重演。 當年輝達為了 H100，預付台積電 CoWoS 產能、並多方綁定 SK海力士/三星/美光的 HBM。這次把同一招用在光學：直接出資替 Coherent/Lumentum 把新廠、美國產線的資產負債表風險扛下來，把產能提前拉出來。
+雙供應商是刻意設計，不是重複下注。 Coherent 強在 CPO 整合、封裝、光纖對接、EML；Lumentum 強在 CPO 外部光源的高功率 CW 雷射。輝達等於在光學堆疊的不同層各押一家，從 InP 雷射光源一路到封裝好的光引擎。黃仁勳的話術是要打造「gigawatt-scale AI factories」。
+往下游的漣漪（這才是重點）： 需求被輝達鎖定 → Coherent/Lumentum 有底氣擴美國 InP 廠（Sherman 6 吋、San Jose）→ 於是向 AIXTRON（G10-AsP）、Veeco（Lumina/IBD）下設備單、向 Oxford 下後段單 → 再往上拉 AXT/Sumitomo 的 InP 基板、日本酸素的特氣。一筆 $4B，把整條鏈由下往上點著。 這也是為什麼「賣鏟人」那一層 2026 年才開始補漲。
+但留一個活口： 兩份合約都非獨家。Meta、Microsoft 都公開要求「可插拔 CPO 的競爭生態、避免被綁死」，輝達刻意保留可插拔/互通的彈性——所以這不是一道「永久護城河」，而是一張產能優先權門票。
+五、InP 基板是不是目前「最大」的瓶頸？——分層回答
+短答：InP 是這一輪的定義級瓶頸，但「基板」只是其中一半。 真正卡住的是「InP 雷射產能」，而它底下墊著一塊被中國掐住的基板地基。拆成三層看：
+(a) 基板層（最深、結構性）： 供應商極少（AXT/Sumitomo/JX 佔 80–90%）、單晶良率僅 15–25%（100kg 高純銦只約 10kg 變成可賣品）、售價一年漲近 70%、供需缺口一度 >70%。正在做 4 吋→6 吋轉換（6 吋＝單片可切晶粒約 4 倍、單顆 die 成本降 >60%）來擴量。
+(b) 雷射磊晶/晶圓廠層（當下最卡）： 這才是輝達鎖的那一步。MOCVD 機台交期長、Coherent 產能年增 3 倍仍不夠。這一層的產能才是 800G/1.6T 出不出得來的即時閘門（TrendForce/LightCounting：當前需求約為供給 2 倍、800G 產出比需求低 40–60% 直到 2027）。
+(c) 地緣層（2026 的引爆點）： AXT 大半基板在中國製，中國對 InP 基板實施出口許可管制（2025/8 放行 8,000 片、2026/5 底再放 4,000 片，仍偏緊）。Google 等雲端大廠已在分散 InP 來源、去中國化。
+結論一句話： 目前最大的單一瓶頸是「InP 雷射產能」，而它坐在一塊「中國控管的 InP 基板」地基上。基板是最深的結構限制，但產業正在擴（AXT 倍增產能、6 吋、5.5 億募資）；更即時的閘門是雷射磊晶產能＋出口許可證。盯三個訊號：6 吋良率爬坡、中國出口許可節奏、美國新廠 18–24 個月能否對上 Rubin 世代時程。
+六、目前戰況（competitive state）
+① 重估分兩段（PhotonCap 的框架）： 第一段是模組（2024，COHR/LITE/InnoLight 靠 1.6T 先漲）；第二段市場往下挖一層，才輪到設備/基板（2025 下半年起，AXT/AIXTRON/Veeco/Riber）。現在的不對稱性已經不在模組，而在它下面一層。
+② 依「護城河深度」排的贏家序：
+- 最上游獨佔（AXT 基板、AIXTRON MOCVD 70–90%、Oxford 後段）＝這輪股價彈性最大、也最像賣鏟人。
+- 垂直整合、供給自給（COHR「雷射＋模組＋CPO」、AAOI「自製 InP 雷射」）＝在缺雷射時代最抗卡脖子。
+- 拿輝達資本＋利基交換器（LITE：CW 雷射＋OCS＋$2B）。
+③ 地緣對峙： 美系往上游重押、美國重建產能（輝達出錢的 COHR/LITE 美國廠）vs 中國握模組出貨量（InnoLight/Eoptolink）＋握 InP 基板出口閥門。這是一條被國安化的供應鏈。
+④ 下一個戰場： 6 吋 InP 放量、可插拔 → CPO（共封裝光學）轉換、以及下一代 BTO 氧化物調變器（Veeco-imec 的 300mm 平台 vs Riber 的 ROSIE）。imec 估資料中心收發市場 2024 $2.9B → 2030 $13.1B。
+⑤ 股價脈絡（1 年，至 2026/4，PhotonCap）： AXT ≈ +5,301%、Riber ≈ +451%、IQE ≈ +334%、AIXTRON ≈ +331%、Veeco ≈ +171%、Oxford ≈ +60%；下游 YTD：AAOI ≈ +441%、LITE ≈ +166%、COHR ≈ +97%。漲幅由上游往下遞減——市場已把「越稀缺越上游」定價進去。
+七、反面與風險（別只看多頭故事）
+估值已大幅重估： AXT 一年 +5,300%、AIXTRON/Veeco 三位數漲幅，很多產能擴張與缺貨已被定價；任何「缺口提前緩解」都可能戳破溢價。
+中國若放寬出口許可，AXT 的「稀缺+地緣」雙重溢價會同步洩氣。
+設備商的重複下單風險： 缺貨期客戶常超額下單（double ordering），一旦 6 吋良率/產能到位，設備訂單能見度可能急轉。
+CPO 可能改寫模組價值鏈： 共封裝若加速，部分可插拔模組價值被稀釋；反之若標準卡住，可插拔續命。
+輝達非獨家：它給的是產能優先權，不是永久壟斷；雲端大廠要互通生態，長期會分散賣方權力。
+良率是雙面刃： InP 6 吋若良率爬得比預期快，短缺敘事會提早結束——對上游是利空、對下游放量是利多。
+附錄：五篇來源（依故事線順序）
+Futurum, Brendan Burke（2026/3/3）— NVIDIA's $4B Optics Bet Signals Photonics as AI's Next Bottleneck
+TrendForce（2026/4/20）— Global AI Optical Transceiver Market to Reach US$26 Billion in 2026; Component Shortages the Primary Bottleneck
+DigiTimes（2026/6）— China's InP export relief falls short, suppliers race to secure 2027 supply
+PhotonCap（2026/4/26）— The 6 Companies Behind Coherent and Lumentum（Aixtron, Veeco, IQE, Riber, Oxford, AXT）
+Seeking Alpha / AOL（2026）— Which Optics Stock Dominated 2026: AAOI, Lumentum, Coherent＋AAOI: The Laser Bottleneck Winner
+本檔為產業研究整理，彙整自公開報導與各公司財報/公告之原作者觀點，非投資建議。市佔與漲幅數字依來源標註時點，會隨時間變動。
+研究與判斷：祖曜筬

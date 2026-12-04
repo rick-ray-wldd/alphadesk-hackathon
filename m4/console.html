@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>異常交易與爭議處理｜個人理財 AI 總控</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f2f4ef;
+      --white: #fdfefa;
+      --ink: #182b25;
+      --muted: #4c6157;
+      --line: #dce3d9;
+      --green: #164b3b;
+      --mint: #d7f4c7;
+      --warning: #704815;
+      --warning-bg: #fff4da;
+      font: 16px/1.55 -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    main, .top { width: min(1100px, calc(100% - 48px)); margin: auto; }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 0; }
+    .brand { margin: 0; font-weight: 750; letter-spacing: .05em; }
+    .top-actions { display: flex; align-items: center; justify-content: end; flex-wrap: wrap; gap: 3px 14px; }
+    .top-actions a { color: var(--green); font-size: .85rem; font-weight: 700; text-underline-offset: 3px; }
+    .local { margin: 0; color: var(--green); font-size: .82rem; font-weight: 700; white-space: nowrap; }
+    .local::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: #288047; }
+    .hero { background: var(--ink); color: var(--white); border-radius: 18px; padding: 26px 31px; display: grid; grid-template-columns: 1fr 235px; align-items: center; gap: 24px; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(1.75rem, 4.2vw, 2.9rem); line-height: 1.2; letter-spacing: -.055em; }
+    .hero p { color: #c9ddd2; margin-top: 10px; }
+    .mock-card { border: 1px solid #729187; border-radius: 14px; padding: 14px 17px; }
+    .mock-card span { font-size: .78rem; display: block; color: #c9ddd2; }
+    .mock-card strong { color: var(--mint); display: block; font-size: 1.35rem; margin-top: 4px; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .toolbar { margin: 15px 0 4px; }
+    button, select { font: inherit; font-size: .89rem; font-weight: 670; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; background: var(--white); min-height: 43px; padding: 8px 12px; }
+    button { cursor: pointer; }
+    button:hover:not(:disabled), select:hover { border-color: var(--green); }
+    button.primary { color: white; background: var(--green); border-color: var(--green); }
+    button.primary:hover:not(:disabled) { background: #0e3b2d; }
+    button:disabled { opacity: .55; cursor: wait; }
+    #reset { margin-left: auto; }
+    :focus-visible { outline: 3px solid #8a5b18; outline-offset: 3px; }
+    .notice { min-height: 2.35rem; padding: 4px 0 9px; font-size: .88rem; color: var(--muted); }
+    .notice.error { color: #87321d; }
+    .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(330px, .76fr); gap: 16px; align-items: start; }
+    .stack { display: grid; min-width: 0; gap: 13px; }
+    .trace { position: sticky; top: 12px; }
+    .panel { min-width: 0; padding: 19px 21px; background: var(--white); border: 1px solid var(--line); border-radius: 13px; }
+    .panel h2 { font-size: 1.17rem; letter-spacing: -.03em; margin-bottom: 11px; }
+    .panel h3 { font-size: .99rem; }
+    .panel p { margin-top: 7px; }
+    .muted, .detail, dt { color: var(--muted); font-size: .86rem; }
+    .alert { padding: 12px; border-left: 3px solid #c08331; background: var(--warning-bg); color: var(--warning); border-radius: 6px; margin-top: 12px; }
+    .alert .detail { color: var(--warning); }
+    .mono { font: .8rem/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
+    .confirm { padding-top: 6px; }
+    .confirm label { display: flex; align-items: center; gap: 4px; font-size: .85rem; white-space: nowrap; }
+    select { margin-left: 4px; }
+    dl { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; row-gap: 5px; margin: 10px 0; }
+    dd { margin: 0; font-size: .9rem; }
+    .entries { list-style: none; margin: 0; padding: 0; }
+    .entries li { border-top: 1px solid var(--line); padding: 9px 0; }
+    .entries li:first-child { border-top: 0; padding-top: 0; }
+    .entry-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+    .entry-head strong { font-size: .94rem; }
+    .countdown { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: center; background: #e9f5e3; border-color: #caddca; }
+    .countdown h2 { margin: 0; font-size: 1rem; }
+    .countdown p { margin-top: 3px; }
+    .countdown output { font: 660 clamp(2rem, 5vw, 3.15rem)/1 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: -.07em; font-variant-numeric: tabular-nums; }
+    .countdown[data-state="due"], .countdown[data-state="expired"] { color: var(--warning); background: var(--warning-bg); border-color: #e8cf9d; }
+    .receipt-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .receipt-heading p { margin: 0; white-space: nowrap; }
+    #receipt-list { max-height: min(335px, 41vh); overflow: auto; scrollbar-gutter: stable; overscroll-behavior: contain; padding-right: 4px; }
+    .footer { color: var(--muted); font-size: .82rem; padding: 15px 0 23px; }
+    @media (max-width: 735px) {
+      main, .top { width: calc(100% - 28px); }
+      .top { padding: 14px 0; }
+      .hero { padding: 20px; grid-template-columns: 1fr; gap: 14px; }
+      .mock-card { padding: 9px 12px; }
+      .grid { grid-template-columns: 1fr; gap: 11px; }
+      .panel { padding: 15px; }
+      #reset { margin-left: 0; }
+      .trace { order: -1; top: 0; padding: 8px 0; background: var(--paper); gap: 8px; z-index: 1; }
+      .trace .panel { padding: 10px 12px; }
+      .trace .panel h2 { font-size: 1rem; margin-bottom: 3px; }
+      #receipt-list { max-height: 105px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <p class="brand">個人理財 AI 總控</p>
+    <nav class="top-actions" aria-label="示範模組">
+      <a href="/m1">M1 訂閱巡檢</a>
+      <p class="local">本機離線示範</p>
+    </nav>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <div>
+        <h1 id="title">異常交易與爭議處理</h1>
+        <p>查看風險依據，經持卡人確認後處置。</p>
+      </div>
+      <div class="mock-card">
+        <span>模擬卡片 <b id="card-alias" class="mono"></b></span>
+        <strong id="card-status">載入中</strong>
+      </div>
+    </section>
+
+    <nav class="toolbar actions" aria-label="示範操作">
+      <button id="domestic" type="button">注入一般交易</button>
+      <button class="primary" id="overseas" type="button">注入 NT$40 海外交易</button>
+      <button id="advance" type="button">快轉 5 分鐘</button>
+      <button id="sweep" type="button">執行巡檢</button>
+      <button id="reset" type="button">重置 demo</button>
+    </nav>
+    <p class="notice" id="notice" role="status" aria-live="polite"></p>
+
+    <div class="grid">
+      <div class="stack">
+      <section class="panel" aria-labelledby="monitor-title">
+        <h2 id="monitor-title">交易監控</h2>
+        <p class="muted" id="transaction-empty">等待注入合成交易。</p>
+        <ul class="entries" id="transactions"></ul>
+        <div class="alert" id="case" hidden>
+          <h3 id="risk-title"></h3>
+          <p class="detail" id="case-signals"></p>
+          <p class="detail" id="review"></p>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="confirm-title">
+        <h2 id="confirm-title">持卡人確認</h2>
+        <p class="muted" id="confirmation-empty">目前沒有待確認的動作。</p>
+        <div class="confirm" id="confirmation" hidden>
+          <div class="actions">
+            <label for="actor">模擬角色
+              <select id="actor">
+                <option value="holder">A 持卡人</option>
+                <option value="staff">B 行員</option>
+                <option value="scheduler">C 巡檢工作</option>
+                <option value="external">D 外部資料</option>
+              </select>
+            </label>
+            <button class="primary" id="approve" type="button">核准暫停</button>
+            <button id="reject" type="button">拒絕</button>
+            <button id="reissue" type="button">重新出卡</button>
+            <button id="retry" type="button" hidden>重送核准</button>
+          </div>
+          <dl>
+            <dt>確認卡</dt><dd class="mono" id="confirmation-id"></dd>
+            <dt>狀態</dt><dd id="confirmation-status"></dd>
+            <dt>到期時間</dt><dd id="expires"></dd>
+          </dl>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="handoff-title">
+        <h2 id="handoff-title">行員交接摘要</h2>
+        <p class="muted" id="handoff-empty">異常交易入帳後會整理出案件草稿。</p>
+        <div id="handoff" hidden>
+          <dl>
+            <dt>案件</dt><dd id="case-id" class="mono"></dd>
+            <dt>交易</dt><dd id="evidence-id" class="mono"></dd>
+            <dt>卡片狀態</dt><dd id="handoff-status"></dd>
+            <dt>待補</dt><dd>持卡人聲明、商家確認資料</dd>
+            <dt>模型用量</dt><dd id="usage"></dd>
+          </dl>
+        </div>
+      </section>
+      </div>
+
+      <aside class="stack trace" aria-label="確認與收據追蹤">
+        <section class="panel countdown" id="countdown-panel" aria-labelledby="countdown-title">
+          <div>
+            <h2 id="countdown-title">確認卡倒數</h2>
+            <p class="muted" id="countdown-state">尚未出卡</p>
+          </div>
+          <output id="countdown" aria-label="剩餘時間（分：秒）" aria-live="off">--:--</output>
+        </section>
+        <section class="panel" aria-labelledby="receipt-title">
+          <div class="receipt-heading">
+            <h2 id="receipt-title">收據時間軸</h2>
+            <p class="muted" id="receipt-count">0 筆</p>
+          </div>
+          <p class="muted" id="receipt-empty">目前沒有收據。</p>
+          <ol class="entries" id="receipt-list" tabindex="0" aria-label="收據事件"></ol>
+        </section>
+      </aside>
+    </div>
+    <p class="footer" id="policy">使用合成交易與模擬角色。</p>
+  </main>
+
+  <script>
+    const byId = (id) => document.getElementById(id);
+    const api = "/api/m4";
+    const clock = new Intl.DateTimeFormat("zh-TW", {
+      timeZone: "Asia/Taipei", dateStyle: "short", timeStyle: "medium", hourCycle: "h23"
+    });
+    const statusText = { pending: "待確認", approved: "已核准", expired: "已過期", rejected: "已拒絕" };
+    const reviewText = { local_rules: "本機規則覆核", recorded_example: "預置覆核樣本", unavailable: "覆核未完成" };
+    const receiptText = {
+      transaction_injected: "注入合成交易", anomaly_detected: "偵測異常", review_completed: "覆核結果",
+      confirmation_issued: "發出確認卡", confirmation_expired: "確認已過期", confirmation_rejected: "拒絕確認",
+      confirmation_approved: "持卡人核准", mock_card_paused: "暫停模擬卡片", daily_sweep: "完成巡檢"
+    };
+    const decisionText = {
+      approved: "已暫停模擬卡片。", rejected: "已拒絕，模擬卡片仍啟用。", expired: "確認卡已過期，卡片狀態未變。",
+      closed: "這張確認卡已結束。", already_approved: "已處理這次核准，暫停只執行一次。"
+    };
+    let latest;
+    let clockSyncedAt;
+    let busy = false;
+
+    function showMessage(message, error = false) {
+      const notice = byId("notice");
+      notice.textContent = message;
+      notice.classList.toggle("error", error);
+    }
+
+    function listEntry(label, detail, annotation) {
+      const item = document.createElement("li");
+      const head = document.createElement("div");
+      head.className = "entry-head";
+      const strong = document.createElement("strong");
+      strong.textContent = label;
+      const aside = document.createElement("span");
+      aside.className = "mono";
+      aside.textContent = annotation;
+      head.append(strong, aside);
+      const explanation = document.createElement("div");
+      explanation.className = "detail";
+      explanation.textContent = detail;
+      item.append(head, explanation);
+      return item;
+    }
+
+    function render(view) {
+      const previous = latest;
+      latest = view;
+      clockSyncedAt = performance.now();
+      const { ledger, receipts } = view;
+      const incident = ledger.case;
+      const card = ledger.confirmations.at(-1);
+      const cardStatus = ledger.card_status === "paused" ? "已暫停" : "啟用中";
+      byId("card-alias").textContent = view.card_alias;
+      byId("card-status").textContent = cardStatus;
+      byId("policy").textContent = `使用合成交易與模擬角色。第 ${ledger.run_number} 輪 · 規則 ${view.policy_version}`;
+      byId("transaction-empty").hidden = ledger.transactions.length !== 0;
+      byId("transactions").replaceChildren(...ledger.transactions.map((item) => listEntry(
+        `${item.merchant} · NT$${item.amount_twd}`,
+        item.channel === "online" ? `${item.country} · 網路交易` : `${item.country} · 實體交易`,
+        clock.format(new Date(item.occurred_at))
+      )));
+
+      byId("case").hidden = !incident;
+      byId("handoff").hidden = !incident;
+      byId("handoff-empty").hidden = Boolean(incident);
+      if (incident) {
+        const review = incident.review;
+        byId("risk-title").textContent = review.status === "passed" ? "疑似異常交易" : "疑似異常 · 待人工覆核";
+        byId("case-signals").textContent = "海外網路交易 · 新商家";
+        byId("review").textContent = `${reviewText[review.mode]} · ${review.reason}`;
+        byId("case-id").textContent = incident.id;
+        byId("evidence-id").textContent = incident.transaction_id;
+        byId("handoff-status").textContent = cardStatus;
+        byId("usage").textContent = `${review.model_calls} 次 · NT$${review.cost_twd}`;
+      }
+
+      byId("confirmation").hidden = !card;
+      byId("confirmation-empty").hidden = Boolean(card);
+      if (card) {
+        byId("confirmation-id").textContent = card.id;
+        byId("confirmation-status").textContent = statusText[card.status];
+        byId("expires").textContent = clock.format(new Date(card.expires_at));
+        byId("approve").hidden = card.status !== "pending";
+        byId("reject").hidden = card.status !== "pending";
+        byId("reissue").hidden = card.status === "pending" || ledger.card_status === "paused";
+        byId("retry").hidden = card.status !== "approved";
+      }
+
+      byId("receipt-empty").hidden = receipts.length !== 0;
+      byId("receipt-count").textContent = `${receipts.length} 筆`;
+      const receiptList = byId("receipt-list");
+      const previousScroll = receiptList.scrollTop;
+      receiptList.replaceChildren(...receipts.map((receipt) => listEntry(
+        `${receiptText[receipt.kind]} · ${receipt.level} 級`,
+        receipt.detail,
+        `#${receipt.id - ledger.receipt_floor} · ${clock.format(new Date(receipt.at))}`
+      )));
+      const newReceipts = previous?.receipts.at(-1)?.id !== receipts.at(-1)?.id;
+      receiptList.scrollTop = newReceipts ? receiptList.scrollHeight : previousScroll;
+      if (previous && previous.ledger.run_number !== ledger.run_number) byId("actor").value = "holder";
+      renderCountdown();
+    }
+
+    function renderCountdown() {
+      const card = latest?.ledger.confirmations.at(-1);
+      let remaining = "--:--";
+      let description = "尚未出卡";
+      let timerState = card?.status || "empty";
+      if (card?.status === "pending") {
+        const now = Date.parse(latest.now) + performance.now() - clockSyncedAt;
+        const seconds = Math.max(0, Math.ceil((Date.parse(card.expires_at) - now) / 1000));
+        const minutes = String(Math.floor(seconds / 60)).padStart(2, "0");
+        remaining = `${minutes}:${String(seconds % 60).padStart(2, "0")}`;
+        description = seconds > 0 ? "等待持卡人核准" : "已到期限 · 仍可驗證核准結果";
+        if (seconds === 0) timerState = "due";
+      } else if (card) {
+        description = statusText[card.status];
+        if (card.status === "expired") remaining = "00:00";
+      }
+      const output = byId("countdown");
+      if (output.value !== remaining) output.value = remaining;
+      byId("countdown-state").textContent = description;
+      byId("countdown-panel").dataset.state = timerState;
+    }
+
+    async function refresh() {
+      const response = await fetch(api);
+      if (!response.ok) throw new Error("暫時無法讀取本機狀態。");
+      render(await response.json());
+    }
+
+    async function act(path, payload, message) {
+      if (busy) return;
+      busy = true;
+      for (const button of document.querySelectorAll("button")) button.disabled = true;
+      try {
+        const response = await fetch(`${api}/${path}`, {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        await refresh();
+        const text = decisionText[result.outcome] ?? (response.ok ? message : result.detail);
+        showMessage(typeof text === "string" ? text : "本機操作未完成。", !response.ok);
+      } catch {
+        showMessage("本機服務無法連線。請確認 demo 服務已啟動。", true);
+      } finally {
+        busy = false;
+        for (const button of document.querySelectorAll("button")) button.disabled = false;
+      }
+    }
+
+    byId("overseas").onclick = () => act("transactions", { scenario: "overseas" }, "已讀取海外合成交易。");
+    byId("domestic").onclick = () => act("transactions", { scenario: "domestic" }, "已讀取一般合成交易。");
+    byId("advance").onclick = () => act("demo-clock/advance", {}, "示範時鐘已快轉五分鐘。");
+    byId("sweep").onclick = () => act("sweep", {}, "已巡檢待處理案例與確認卡。");
+    byId("reset").onclick = () => act("reset", {}, "已重置 demo，開始新一輪。");
+    byId("reissue").onclick = () => act(`cases/${latest.ledger.case.id}/confirmation`, { actor: byId("actor").value }, "已發出新的確認卡。");
+    function decide(decision) {
+      return act(
+        `confirmations/${latest.ledger.confirmations.at(-1).id}/decision`, { actor: byId("actor").value, decision }, ""
+      );
+    }
+    byId("approve").onclick = () => decide("approve");
+    byId("reject").onclick = () => decide("reject");
+    byId("retry").onclick = () => decide("approve");
+    setInterval(renderCountdown, 250);
+    refresh().catch(() => showMessage("暫時無法讀取本機狀態。", true));
+  </script>
+</body>
+</html>

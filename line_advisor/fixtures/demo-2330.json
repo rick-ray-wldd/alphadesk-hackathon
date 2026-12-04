@@ -1,0 +1,202 @@
+{
+  "version": "2026-12-04-teammate-core-question",
+  "ticker": "2330",
+  "company": "台積電",
+  "period": "2027",
+  "preface": "示範資料採隊友的台積電核心問題拆解。美元營收按曆年估計。",
+  "audio_topics": [
+    {
+      "label": "新訂單與認列",
+      "keywords": [
+        "大單",
+        "訂單",
+        "認列"
+      ],
+      "question": "新訂單若屬實，哪些交付與驗收條件會改變台積電的明年營收認列？"
+    },
+    {
+      "label": "先進封裝與產能",
+      "keywords": [
+        "cowos",
+        "封裝",
+        "稼動率"
+      ],
+      "question": "CoWoS 產能和稼動率若改變，能增加多少 HPC 營收？"
+    },
+    {
+      "label": "毛利率與資本支出",
+      "keywords": [
+        "毛利率",
+        "資本支出",
+        "海外"
+      ],
+      "question": "海外廠與資本支出變動，會讓台積電的明年毛利率落在哪個區間？"
+    }
+  ],
+  "decisions": [
+    {
+      "label": "Q1 核心問題",
+      "context": "供需缺口用 CoWoS 需求除以可算出的供給衡量。",
+      "recommendation": "2027 AI 供需缺口還在不在？在產能和已確定漲價下 2027 營收能長多少？共識約 +39% 偏高還是偏低？",
+      "alternative": "毛利率留到後續敏感度研究。",
+      "answer": "採用營收和供需缺口的核心問題。提問中的約 +39% 是舊基準，報告採換算後的 +35.5%。"
+    },
+    {
+      "label": "Q2 重點業務",
+      "context": "台積電把平台占比的分母定為總營收。CoWoS 與 SoIC 已含於拆解，合計時只計一次。",
+      "recommendation": "分成 AI 加速器、非 AI 高效能運算、手機和其他四個平台。",
+      "alternative": null,
+      "answer": "AI 用 CoWoS 產出和每片價格推估；非 AI 用先進製程產能和晶圓價格推估；手機和其他平台沿用最近四季的平均季增率。"
+    },
+    {
+      "label": "Q3 關鍵指標",
+      "context": "四個觀察項是 CoWoS 需求、CoWoS 可算出的供給、CoWoS 產出成長和每片營收。",
+      "recommendation": "2026/12/10 的 11 月營收；2027 年 1 月中法說，確切日期待公司公告。",
+      "alternative": null,
+      "answer": "用兩個檢查點更新 2026 年基準和 2027 年營收推估。"
+    }
+  ],
+  "report_sections": [
+    {
+      "title": "要搞懂什麼",
+      "text": "2027 年台積電的 AI 供需缺口是否仍在，以及在產能與價格改變後美元營收可以成長多少？"
+    },
+    {
+      "title": "2027 年供需缺口還在嗎？",
+      "text": "CoWoS 需求是可算出供給的 1.07–1.25 倍；目前供給少算 Amkor，補入後比例可能下降。"
+    },
+    {
+      "title": "美元營收能長多少？",
+      "text": "原文取用 +30.5%，對應 2,298 億美元；按匯率 31.8 換算約新台幣 7.31 兆元（這是假設）。"
+    },
+    {
+      "title": "換一個方式驗算，結果是多少？",
+      "text": "晶圓出貨量乘以每片營收，換算美元營收成長 +24%～+42%。"
+    },
+    {
+      "title": "原文和共識差在哪裡？",
+      "text": "換算後的市場共識增加 +35.5%，比取用值多 5 個百分點，差距主要在非 AI 高效能運算的成長假設。"
+    },
+    {
+      "title": "最弱的是哪一步？",
+      "text": "非 AI 高效能運算取用 +28.8%，依 3 奈米產能估計與漲價假設推算；相同方法在 2026 年會低估營收。"
+    }
+  ],
+  "customer_summary": [
+    "情報若屬實，2027 年美元營收影響區間為 +21%～+42%（這是假設）。"
+  ],
+  "peer_multiples": [],
+  "stages": [
+    {
+      "id": "prep",
+      "title": "備料",
+      "status": "可查看",
+      "lines": [
+        "前三季實際加第四季財測中值，2026 年美元營收基準為 1,761.2 億。"
+      ]
+    },
+    {
+      "id": "question",
+      "title": "核心問題拆解",
+      "status": "待填理專回答",
+      "lines": [
+        "CoWoS 需求為可算出供給的 1.07–1.25 倍。"
+      ]
+    },
+    {
+      "id": "model",
+      "title": "營收模型",
+      "status": "研究情境",
+      "lines": [
+        "2027 美元營收成長 +21%～+42%，取用 +30.5%。"
+      ]
+    },
+    {
+      "id": "anchor",
+      "title": "估值錨點",
+      "status": "同業倍數資料不足",
+      "lines": []
+    },
+    {
+      "id": "article",
+      "title": "寫文章",
+      "status": "待理專說「發」",
+      "lines": []
+    },
+    {
+      "id": "reconcile",
+      "title": "對帳",
+      "status": "待實績公布",
+      "lines": [
+        "財報公布後核對相同期間與幣別的正式營收。"
+      ]
+    }
+  ],
+  "sources": {
+    "研究拆解": {
+      "name": "隊友的台積電核心問題拆解（示範採用）",
+      "date": "2026-12-04",
+      "url": null
+    },
+    "台積電財報": {
+      "name": "台積電 3Q26 法說逐字稿",
+      "date": "2026-10-15",
+      "url": "https://investor.tsmc.com/english/encrypt/files/encrypt_file/reports/2026-10/eba4fac72873bf546b669bd2b5d973df5c93215d/TSMC%203Q26%20Transcript.pdf"
+    },
+    "台積電管理報告": {
+      "name": "台積電 4Q25 Management Report",
+      "date": "2026-01-15",
+      "url": "https://investor.tsmc.com/english/encrypt/files/encrypt_file/reports/2026-01/00fe50f72b38d74e6b9b066398f020f337cd4e9d/4Q25%20Management%20Report.pdf"
+    },
+    "供需資料": {
+      "name": "TrendForce，CoWoS 缺口與產能報導",
+      "date": "2026-06-15",
+      "url": "https://www.trendforce.com/news/2026/06/15/news-tsmc-cowos-supply-demand-gap-reportedly-seen-narrowing-from-20-to-10-by-end-of-2026-as-capacity-expands"
+    }
+  },
+  "analysis": {
+    "growth_low": "21",
+    "growth_high": "42",
+    "growth_selected": "30.5",
+    "usd_100m": "2298",
+    "twd_trillion": "7.31",
+    "cowos_low": "1.07",
+    "cowos_high": "1.25",
+    "consensus": "35.5",
+    "cross_check": "晶圓出貨量 × 每片營收的交叉驗算為 +24%～+42%。",
+    "weakest": "非 AI HPC 成長率 +28.8% 依 3 奈米產能預估和漲價假設計算；相同方法用於 2026 年會低估。",
+    "missing": "未取得 Amkor 的 2027 年產能、非 AI HPC 的可直接驗證數字及實際漲價。",
+    "answer_fields": [
+      "2027 年缺口在不在",
+      "我採用的 2027 年營收成長率",
+      "共識偏高或偏低",
+      "我聽到、但上面沒算進去的消息"
+    ],
+    "factors": [
+      {
+        "name": "AI 加速器",
+        "range": "AI 加速器取用成長 +65%。CoWoS 產出 +46%～+68%，取 +57%；CoWoS 漲價 +10%～+20%，取 +10%；晶圓漲價取 +3%、上緣 +10%。",
+        "source": "隊友核心問題拆解「每個數字的上下緣怎麼定？」；其中晶圓漲價採 DIGITIMES、日經及 FUNDA 對照。",
+        "excluded": "2025 年底月產能排除只有一個來源的 10 萬片；2027 年底排除推算年產出偏高的 20 萬片；晶圓排除單一未查證轉述的 20% 以上漲幅。"
+      },
+      {
+        "name": "非 AI HPC",
+        "range": "+21.3%～+41.0%，取 +28.8%（這是假設）。",
+        "source": "隊友核心問題拆解及所引中信 2026/09/04 產能估計。",
+        "excluded": "排除延續 2026 年 +64% 的成長，因為 2027 年 3 奈米新廠要到下半年才投產。"
+      },
+      {
+        "name": "手機",
+        "range": "持平～+10%；最近四季平均季增 +0.2%。",
+        "source": "隊友核心問題拆解、4Q25 法說與 FUNDA 價格參照。",
+        "excluded": "下緣按 4Q25 法說的出貨成長有限設為持平；上緣按單價全部漲到 FUNDA 參照的 +10%。"
+      },
+      {
+        "name": "其他四平台",
+        "range": "下緣持平；最近四季平均季增 +4.6%，單季為 +1.9%～+6.6%；文字原文未列模型上緣。",
+        "source": "隊友核心問題拆解「每個數字的上下緣怎麼定？」。",
+        "excluded": "平台營收占比僅 1%～6%，原文把四捨五入誤差大的下緣放在持平。"
+      }
+    ]
+  }
+}

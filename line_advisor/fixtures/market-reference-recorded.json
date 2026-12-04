@@ -1,0 +1,26 @@
+{
+  "quarters": [
+    {"end": "2023-03-31", "filed": "2023-05-15", "revenue": 800, "epsDiluted": 2},
+    {"end": "2023-06-30", "filed": "2023-08-14", "revenue": 900, "epsDiluted": 2},
+    {"end": "2023-09-30", "filed": "2023-11-14", "revenue": 1000, "epsDiluted": 2},
+    {"end": "2023-12-31", "filed": "2024-03-15", "revenue": 1100, "epsDiluted": 2},
+    {"end": "2024-03-31", "filed": "2024-05-15", "revenue": 1200, "epsDiluted": 2},
+    {"end": "2024-06-30", "filed": "2024-08-14", "revenue": 1300, "epsDiluted": 3},
+    {"end": "2024-09-30", "filed": "2024-11-14", "revenue": 1400, "epsDiluted": 3},
+    {"end": "2024-12-31", "filed": "2025-03-15", "revenue": 1500, "epsDiluted": 4},
+    {"end": "2025-03-31", "filed": "2025-05-15", "revenue": 1800, "epsDiluted": 5}
+  ],
+  "shares": 100,
+  "cash": 300,
+  "debt": 100,
+  "calendar_start": "2024-03-18",
+  "calendar_sessions": 340,
+  "price_start": 70,
+  "price_step": 0.25,
+  "price_multipliers": {
+    "2330": 1, "2303": 0.8, "5347": 1.2, "GFS": 0.8,
+    "2454": 1.25, "QCOM": 1.5, "2379": 0.75, "3034": 0.5,
+    "2317": 0.75, "2324": 0.4, "4938": 0.45, "3231": 0.9,
+    "NVDA": 2, "AVGO": 2.5, "AMD": 1.25, "MRVL": 1
+  }
+}

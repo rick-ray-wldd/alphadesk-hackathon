@@ -1,0 +1,66 @@
+{
+  "type": "flex",
+  "altText": "研究摘要待確認",
+  "contents": {
+    "type": "bubble",
+    "body": {
+      "type": "box",
+      "layout": "vertical",
+      "spacing": "md",
+      "contents": [
+        {
+          "type": "text",
+          "text": "研究摘要待確認",
+          "weight": "bold",
+          "size": "xl",
+          "color": "#164B3B",
+          "wrap": true
+        },
+        {
+          "type": "text",
+          "text": "${topic}",
+          "weight": "bold",
+          "wrap": true
+        },
+        {
+          "type": "text",
+          "text": "${details}",
+          "wrap": true
+        },
+        {
+          "type": "text",
+          "text": "有效至 ${expires}",
+          "size": "sm",
+          "wrap": true,
+          "color": "#4C6157"
+        }
+      ]
+    },
+    "footer": {
+      "type": "box",
+      "layout": "vertical",
+      "spacing": "sm",
+      "contents": [
+        {
+          "type": "button",
+          "style": "primary",
+          "color": "#164B3B",
+          "action": {
+            "type": "postback",
+            "label": "確認提供摘要",
+            "data": "${postback}",
+            "displayText": "確認提供研究摘要"
+          }
+        },
+        {
+          "type": "button",
+          "action": {
+            "type": "uri",
+            "label": "查閱稽核",
+            "uri": "${audit_url}"
+          }
+        }
+      ]
+    }
+  }
+}

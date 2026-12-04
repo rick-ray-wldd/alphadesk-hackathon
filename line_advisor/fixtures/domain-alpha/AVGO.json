@@ -1,0 +1,231 @@
+{
+  "ticker": "AVGO",
+  "fetched_at": "2026-12-03T09:11:13.606000Z",
+  "facts": [
+    {
+      "metric": "revenue",
+      "label": "單季營收",
+      "value": "29591000000",
+      "unit": "USD",
+      "period": "2026-08-02",
+      "source": "SEC EDGAR XBRL 財報",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json"
+    },
+    {
+      "metric": "grossProfit",
+      "label": "單季毛利",
+      "value": "20456000000",
+      "unit": "USD",
+      "period": "2026-08-02",
+      "source": "SEC EDGAR XBRL 財報",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json"
+    },
+    {
+      "metric": "opIncome",
+      "label": "單季營業利益",
+      "value": "15955000000",
+      "unit": "USD",
+      "period": "2026-08-02",
+      "source": "SEC EDGAR XBRL 財報",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json"
+    },
+    {
+      "metric": "netIncome",
+      "label": "單季淨利",
+      "value": "13088000000",
+      "unit": "USD",
+      "period": "2026-08-02",
+      "source": "SEC EDGAR XBRL 財報",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json"
+    },
+    {
+      "metric": "epsDiluted",
+      "label": "單季稀釋每股盈餘",
+      "value": "2.68",
+      "unit": "USD/股",
+      "period": "2026-08-02",
+      "source": "SEC EDGAR XBRL 財報",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json"
+    },
+    {
+      "metric": "revenue",
+      "label": "單季營收",
+      "value": "22187000000",
+      "unit": "USD",
+      "period": "2026-05-03",
+      "source": "SEC EDGAR XBRL 財報",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json"
+    },
+    {
+      "metric": "grossProfit",
+      "label": "單季毛利",
+      "value": "15415000000",
+      "unit": "USD",
+      "period": "2026-05-03",
+      "source": "SEC EDGAR XBRL 財報",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json"
+    },
+    {
+      "metric": "opIncome",
+      "label": "單季營業利益",
+      "value": "10788000000",
+      "unit": "USD",
+      "period": "2026-05-03",
+      "source": "SEC EDGAR XBRL 財報",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json"
+    },
+    {
+      "metric": "netIncome",
+      "label": "單季淨利",
+      "value": "9310000000",
+      "unit": "USD",
+      "period": "2026-05-03",
+      "source": "SEC EDGAR XBRL 財報",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json"
+    },
+    {
+      "metric": "epsDiluted",
+      "label": "單季稀釋每股盈餘",
+      "value": "1.91",
+      "unit": "USD/股",
+      "period": "2026-05-03",
+      "source": "SEC EDGAR XBRL 財報",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json"
+    },
+    {
+      "metric": "revenue",
+      "label": "單季營收",
+      "value": "19311000000",
+      "unit": "USD",
+      "period": "2026-02-01",
+      "source": "SEC EDGAR XBRL 財報",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json"
+    },
+    {
+      "metric": "grossProfit",
+      "label": "單季毛利",
+      "value": "13157000000",
+      "unit": "USD",
+      "period": "2026-02-01",
+      "source": "SEC EDGAR XBRL 財報",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json"
+    },
+    {
+      "metric": "opIncome",
+      "label": "單季營業利益",
+      "value": "8563000000",
+      "unit": "USD",
+      "period": "2026-02-01",
+      "source": "SEC EDGAR XBRL 財報",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json"
+    },
+    {
+      "metric": "netIncome",
+      "label": "單季淨利",
+      "value": "7349000000",
+      "unit": "USD",
+      "period": "2026-02-01",
+      "source": "SEC EDGAR XBRL 財報",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json"
+    },
+    {
+      "metric": "epsDiluted",
+      "label": "單季稀釋每股盈餘",
+      "value": "1.5",
+      "unit": "USD/股",
+      "period": "2026-02-01",
+      "source": "SEC EDGAR XBRL 財報",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json"
+    },
+    {
+      "metric": "revenue",
+      "label": "單季營收",
+      "value": "18015000000",
+      "unit": "USD",
+      "period": "2025-11-02",
+      "source": "SEC EDGAR XBRL 財報，經 Domain Alpha 轉換為單季",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json"
+    },
+    {
+      "metric": "grossProfit",
+      "label": "單季毛利",
+      "value": "12249000000",
+      "unit": "USD",
+      "period": "2025-11-02",
+      "source": "SEC EDGAR XBRL 財報，經 Domain Alpha 轉換為單季",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json"
+    },
+    {
+      "metric": "opIncome",
+      "label": "單季營業利益",
+      "value": "7508000000",
+      "unit": "USD",
+      "period": "2025-11-02",
+      "source": "SEC EDGAR XBRL 財報，經 Domain Alpha 轉換為單季",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json"
+    },
+    {
+      "metric": "netIncome",
+      "label": "單季淨利",
+      "value": "8518000000",
+      "unit": "USD",
+      "period": "2025-11-02",
+      "source": "SEC EDGAR XBRL 財報，經 Domain Alpha 轉換為單季",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json"
+    },
+    {
+      "metric": "epsDiluted",
+      "label": "單季稀釋每股盈餘",
+      "value": "1.7499999999999996",
+      "unit": "USD/股",
+      "period": "2025-11-02",
+      "source": "SEC EDGAR XBRL 財報",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json"
+    },
+    {
+      "metric": "close",
+      "label": "最近可得收盤價",
+      "value": "340.3599853515625",
+      "unit": "USD/股",
+      "period": "2026-12-02",
+      "source": "Yahoo Finance 歷史收盤價",
+      "url": "https://finance.yahoo.com/quote/AVGO/history/"
+    },
+    {
+      "metric": "consensusEps",
+      "label": "分析師季度 EPS 共識",
+      "value": "3.45",
+      "unit": "USD/股",
+      "period": "2026-10",
+      "source": "Nasdaq／Zacks 分析師共識",
+      "url": "https://www.nasdaq.com/market-activity/stocks/avgo/earnings"
+    },
+    {
+      "metric": "consensusEps",
+      "label": "分析師季度 EPS 共識",
+      "value": "3.66",
+      "unit": "USD/股",
+      "period": "2027-01",
+      "source": "Nasdaq／Zacks 分析師共識",
+      "url": "https://www.nasdaq.com/market-activity/stocks/avgo/earnings"
+    },
+    {
+      "metric": "consensusEps",
+      "label": "分析師季度 EPS 共識",
+      "value": "4",
+      "unit": "USD/股",
+      "period": "2027-04",
+      "source": "Nasdaq／Zacks 分析師共識",
+      "url": "https://www.nasdaq.com/market-activity/stocks/avgo/earnings"
+    },
+    {
+      "metric": "consensusEps",
+      "label": "分析師季度 EPS 共識",
+      "value": "4.56",
+      "unit": "USD/股",
+      "period": "2027-07",
+      "source": "Nasdaq／Zacks 分析師共識",
+      "url": "https://www.nasdaq.com/market-activity/stocks/avgo/earnings"
+    }
+  ]
+}

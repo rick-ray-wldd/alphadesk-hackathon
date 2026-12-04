@@ -1,0 +1,144 @@
+800vdc 產業架構
+光寶科技 LITEON
+Agenda
+1.
+原理簡介與目前階段
+2.
+公司商業模式與key driver
+3.
+同業爭對手概況
+4.
+估值選擇方式說明
+5.
+估值
+困境
+The current becomes extremely high, increasing I²R loss,
+cable burden, copper usage, and heat generation. To
+reduce current and improve transmission efficiency, the
+architecture must move toward 800 VDC high-voltage
+transmission.
+IEA estimates that global data center electricity use was
+415 TWh in 2024, or 1.5% of global electricity use, and
+could rise to 945 TWh by 2030 in its base case.
+800vdc
+根據輝達800vdc白皮書，目前有四個階段：
+1.415VAC:
+• 架構最大的問題，是每增加一層設備，就增加一次空間占用、轉換損失與維護節點，而且當Rack功率
+持續上升，Power Shelf數量、輸入線材與銅排都必須同步增加。
+• 從台灣供應鏈角度看，現階段的電源供應器、Power Shelf、UPS與散熱供應鏈仍然有其角色，但真正
+值得追蹤的不是既有產品需求會不會立刻消失，而是下一代架構開始把「AC／DC轉換的位置」往Rack
+外移，關注焦點從單一PSU的功率與效率，轉向Power Rack、DC配電、高壓保護與整體系統整合能力
+。
+• as rack-level power demand moves toward 330kW and potentially 660kW-class architectures, the IT
+Rack can no longer reserve enough space for both compute hardware and power equipment.
+• shift toward an independent and centralized Power Rack
+2.White Space Retrofit：
+在既有415V／480V資料中心內，於Compute Rack旁增加獨立的800V Side Power Rack。Power Rack內放
+置Rectifier與Power Distribution Unit，在靠近運算機櫃的位置完成AC／DC轉換，再以800VDC送入
+Compute Rack 不避大規模換代、簡潔增效
+我視為過渡期方案
+3.Hybrid Power Distribution
+差別在於，AC／DC Rectifier不再一個Compute Rack搭配一個Side Power Rack，而是繼續往上游集中，由
+Facility-Level Rectifier將600V以下的低壓交流電統一轉成800VDC，再透過DC Distribution與Busway配送
+至多個Compute Rack。NVIDIA提出的典型Rectifier String目標容量約1.5MVA，轉換效率約99％，而多
+組 Rectifier還能透過Common DC Bus並聯擴充。
+4.35kVAC直接轉800VDC，一步到位
+• 直接把Medium Voltage Rectifier或Solid State Transformer放到中壓端，目標是將例如35kVAC的Medium
+Voltage直接轉成800VDC，省去傳統MV／LV Transformer、480VAC配電等中間層。白皮書指出，MV
+Rectifier與SST單機規模可達7.5MVA，效率目標可達98.5％以上，
+• 從電網進入AI Factory後，就盡可能維持直流骨幹一路向Compute Rack延伸。
+• Rack-Level問題升級成Facility-Level。單一Rectifier、SST、DC Distribution與保護系統的功率、可靠度與
+技術門檻會大幅提高。
+• 台達電在COMPUTEX 2026已展示可將Medium-Voltage AC直接轉成800VDC的Solid-State Transformer，
+這也是目前台廠公開產品中，與NVIDIA第4階段架構連結最直接的布局之一。
+• 我認為此為最終目標，更可能是winer takes all狀況，誰提早卡位與有在佈局（capex）會關注
+示意圖
+示意圖
+Where are we now?
+800V Side Power Rack已進入客戶驗證與commercialization，
+因此產業正處於第1階段向第2階段過渡。
+stage 1 to 2
+NVIDIA則將800VDC資料中心的full-scale production與2027年
+MW級Kyber世代連結，2027因而是目前最重要的Stage 2
+adoption驗證點。
+Consumer expectations
+Seamless omnichannel experience: Consumers
+expect a seamless experience across all
+touchpoints, whether they are interacting with a
+brand online, in-store, or through a mobile app.
+Transparency and trust: Consumers expect brands to
+be transparent about their practices, values, and
+product information.
+Personalization: Consumers today expect brands to
+offer personalized experiences tailored to their
+individual preferences and behaviors.
+Sustainability: Modern consumers are increasingly
+concerned about environmental impact and
+sustainability.
+Key driver
+Process power
+很多小的knowhow（screat)累加讓別人沒辦法複製 which is a good thing (enhance pricing power)
+Customization Starts Where the Standard Ends
+LITEON’s value is not only in providing standard power modules. It also lies in fast electrical
+tuning, firmware adjustment, mechanical refinement, and verification based on long-cycle
+power-supply development experience. For AI infrastructure, customer requirements may
+change quickly as GPU platforms, rack configurations, and facility designs evolve.
+Compared with more rigid suppliers, LITEON can provide stronger customization flexibility
+and faster development response. This allows customers to adjust specifications while still
+maintaining reliability, quality, and deployment readiness.
+Co-Developing Customer-Specific Specifications
+In advanced AI data center projects, power suppliers must often work closely with customers
+to define specifications rather than simply respond to finalized requirements. Output
+tolerance, inrush behavior, connector temperature rise, current-sharing accuracy, hot-plug
+sequencing, communication interfaces, and transient response may all need to be
+customized according to the customer’s server topology and rack-level architecture. Through
+early collaboration, LITEON helps customers define practical specifications that can move
+from design concept to mass deployment. This customer co-development capability is one of
+the key values LITEON provides beyond technology itself.
+ROIC提升來自高回報事業佔比提升
+CaPex上修（管理層具體看多）
+Q3 AI破30% H2驗證800vdc LEO預計倍數成長 -2026/07/31
+AI策略布局成果顯現，持續強化長期成長動能
+光寶科技總經理邱森彬表示：「光寶多年深耕AI資料中心基礎設施的策略布局已開始展現成果。在AI電
+源、儲能及雲端基礎設施需求帶動下，上半年營收與獲利齊創下新高。隨著近年AI相關高價值事業占比
+持續提升，產品組合優化進一步推升投入資本報酬率（ROIC）。未來，光寶將持續透過策略投資與關
+鍵技術布局，深化AI基礎設施領域版圖，強化長期競爭優勢與成長動能。」
+擴大資本支出強化全球布局，厚植下一階段成長動能
+因應AI世代對高效能源與系統整合解決方案的快速需求，2026年資本支出上修至180億元。先前宣布之
+9.19億美元美國德州麥金尼市（McKinney）投資案，將用於設立生產據點，提供智能製造、營運管理及
+工程研發等多元功能，聚焦HVDC Power Rack等AI基礎設施與能源管理系統方案，以支援新一代AI資料
+中心電力架構升級需求，並進一步強化全球供應彈性與服務量能。
+展望第三季，AI電源與低軌衛星需求持續升溫，驅動成長動能
+展望2026年第三季，預計光寶核心事業將延續強勁年、季雙成長，帶動全年AI相關營收占比可望突破三
+成。其成長動能主要來自新一代8.5kW PSU (電源供應器)及BBU (高效備援電池系統)量產、110kW
+Power Shelf 順利出貨。HVDC Power Rack 產品布局亦持續推進，800 VDC Power Rack預計於下半年
+完成驗證。同時，IT高階電源應用需求持續升溫，低軌衛星電源業務預期呈現倍數成長，光寶作為關鍵
+供應商，將成為推升營運成長的重要動能。
+事業組成 LEO佔比
+營收佔比：AI infra部分顯著提升
+資訊與消費性電子包含低軌衛星部分
+光電並非光通訊、僅收購新加坡公司作為卡位
+個人認為不太重要、免費看漲期權 短期內影響不大
+營業佔比
+新加坡收購案
+歷史Roic
+23高：來自業務轉型，去掉低營收又誤
+佔比，轉型開始集中做高回報事業
+同業排名極高
+擴產後的roic(多花的錢是否依然回報高）？
+我的roic與公司不同之處之關鍵假設：
+2Q26營運成果
+AI事業增速最高同時也佔比最高、it ce內涵3%的低軌衛星事業
+同業概況說明
+電源事業
+水平比較
+市占率26Q1Q2
+電源事業市佔率試算
+估值方式選擇
+現金流不穩定（攀升中），我認為不用dcf
+以roic作為獲利品質的控管
+eps pe 為目標價區間指引，利用情境分析與加權概率得出目標價
+Eps and PE
+重要假設
+Q&A
+Let’s discuss questions

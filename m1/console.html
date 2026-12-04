@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>帳務與訂閱巡檢｜個人理財 AI 總控</title>
+  <style>
+    :root { color-scheme: light; color: #182b25; background: #f2f4ef; font: 16px/1.55 -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    header, main { width: min(1100px, calc(100% - 48px)); margin: auto; }
+    header { padding: 20px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 750; }
+    a { color: #164b3b; text-underline-offset: 3px; }
+    .hero { background: #182b25; color: #fffefa; border-radius: 18px; padding: 26px 31px; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(1.75rem, 4.2vw, 2.9rem); line-height: 1.2; letter-spacing: -.055em; }
+    .hero p { color: #c9ddd2; margin-top: 10px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
+    button { font: inherit; font-size: .9rem; font-weight: 700; border-radius: 8px; border: 1px solid #dce3d9; color: #182b25; background: #fdfefa; padding: 8px 14px; min-height: 43px; cursor: pointer; }
+    button.primary { color: white; background: #164b3b; border-color: #164b3b; }
+    button:hover:not(:disabled) { border-color: #164b3b; }
+    button:disabled { opacity: .55; cursor: wait; }
+    :focus-visible { outline: 3px solid #8a5b18; outline-offset: 3px; }
+    #notice { color: #4c6157; min-height: 2.5rem; padding: 5px 0; font-size: .9rem; }
+    .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .76fr); gap: 16px; align-items: start; }
+    .stack { display: grid; gap: 13px; }
+    section.panel { background: #fdfefa; border-radius: 13px; padding: 19px 21px; border: 1px solid #dce3d9; }
+    section.panel h2 { font-size: 1.15rem; margin-bottom: 10px; }
+    .muted { color: #4c6157; font-size: .9rem; }
+    .increase { background: #e9f5e3; border-radius: 8px; padding: 10px 12px; margin-top: 12px; }
+    .increase strong { font-size: 1.23rem; }
+    .list { list-style: none; padding: 0; margin: 0; }
+    .list li { border-bottom: 1px solid #dce3d9; padding: 8px 0; }
+    .list li:last-child { border-bottom: 0; }
+    .list li:first-child { padding-top: 0; }
+    .receipt-detail { color: #4c6157; font-size: .88rem; }
+    .footer { padding: 15px 0 23px; }
+    @media (max-width: 735px) {
+      header, main { width: calc(100% - 28px); }
+      .hero { padding: 20px; }
+      .grid { grid-template-columns: 1fr; }
+      section.panel { padding: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <span>個人理財 AI 總控</span>
+    <a href="/">返回 M4 異常交易</a>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <h1 id="title">帳務與訂閱巡檢</h1>
+      <p>比較合成帳單，確認下次扣款前的本機提醒。</p>
+    </section>
+    <nav class="actions" aria-label="示範操作">
+      <button class="primary" id="scan" type="button">巡檢訂閱帳單</button>
+      <button id="reset" type="button">重置 M1 demo</button>
+    </nav>
+    <p id="notice" role="status"></p>
+    <div class="grid">
+      <div class="stack">
+        <section class="panel" aria-labelledby="charges-title">
+          <h2 id="charges-title">合成串流月費</h2>
+          <p class="muted" id="charges-empty">等待巡檢。</p>
+          <ul class="list" id="charges"></ul>
+          <div class="increase" id="alert" hidden>
+            <strong id="increase"></strong>
+            <p class="muted" id="yearly"></p>
+          </div>
+        </section>
+        <section class="panel" aria-labelledby="confirm-title">
+          <h2 id="confirm-title">持卡人確認</h2>
+          <p class="muted" id="confirmation">目前沒有待確認的提醒。</p>
+          <div class="actions" id="confirm-actions" hidden>
+            <button class="primary" id="approve" type="button">A 持卡人核准提醒</button>
+          </div>
+        </section>
+      </div>
+      <section class="panel" aria-labelledby="receipt-title">
+        <h2 id="receipt-title">收據時間軸</h2>
+        <p class="muted" id="receipt-empty">目前沒有收據。</p>
+        <ol class="list" id="receipts"></ol>
+      </section>
+    </div>
+    <p class="muted footer" id="run">使用合成資料與本機提醒紀錄。</p>
+  </main>
+  <script>
+    const get = (id) => document.getElementById(id);
+    const base = "/api/m1";
+    const receiptLabels = {
+      subscription_scanned: "巡檢完成", price_increase_detected: "發現月費調漲", reminder_proposed: "發出提醒確認卡",
+      reminder_confirmation_expired: "提醒確認已過期", reminder_approved: "持卡人核准", reminder_created: "建立本機提醒紀錄"
+    };
+    const outcomes = { created: "已建立本機提醒紀錄。", already_created: "此確認卡已建立提醒。", expired: "確認卡已過期，請重置 M1 demo。" };
+    const clock = new Intl.DateTimeFormat("zh-TW", { timeZone: "Asia/Taipei", dateStyle: "short", timeStyle: "short", hourCycle: "h23" });
+    let inspection;
+    let busy = false;
+
+    function render(view) {
+      inspection = view.inspection;
+      get("charges-empty").hidden = Boolean(inspection);
+      get("alert").hidden = !inspection;
+      get("confirm-actions").hidden = inspection?.status !== "pending";
+      get("charges").replaceChildren(...(inspection?.charges ?? []).map((charge) => {
+        const item = document.createElement("li");
+        item.textContent = `${charge.billed_on} · NT$${charge.amount_twd}`;
+        return item;
+      }));
+      let confirmation = "目前沒有待確認的提醒。";
+      if (inspection) {
+        const increase = inspection.increase;
+        get("increase").textContent = `NT$${increase.previous_twd} → NT$${increase.current_twd}／月`;
+        get("yearly").textContent = `每月增加 NT$${increase.difference_twd}。價格不變時，每年多 NT$${increase.annualized_difference_twd}。`;
+        if (inspection.status === "pending") {
+          confirmation = `下次扣款為 ${increase.next_billing_on}。確認卡 ${inspection.confirmation_id} 有效至 ${clock.format(new Date(inspection.expires_at))}。`;
+        } else if (inspection.status === "approved") {
+          confirmation = `已建立 ${inspection.reminder_on} 的本機提醒紀錄。`;
+        } else {
+          confirmation = "確認卡已過期，提醒未建立。";
+        }
+      }
+      get("confirmation").textContent = confirmation;
+      get("receipt-empty").hidden = view.receipts.length > 0;
+      get("receipts").replaceChildren(...view.receipts.map((receipt) => {
+        const item = document.createElement("li");
+        const title = document.createElement("strong");
+        title.textContent = `${receiptLabels[receipt.kind]} · ${receipt.level} 級`;
+        const detail = document.createElement("p");
+        detail.className = "receipt-detail";
+        detail.textContent = receipt.detail;
+        item.append(title, detail);
+        return item;
+      }));
+      get("run").textContent = `使用合成資料與本機提醒紀錄。第 ${view.run_number} 輪。`;
+    }
+
+    async function refresh() {
+      const response = await fetch(base);
+      if (!response.ok) throw new Error("無法讀取本機巡檢。");
+      render(await response.json());
+    }
+
+    async function act(path, body, message) {
+      if (busy) return;
+      busy = true;
+      for (const button of document.querySelectorAll("button")) button.disabled = true;
+      try {
+        const response = await fetch(`${base}/${path}`, {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+        });
+        const result = await response.json();
+        if (result.inspection !== undefined) render(result);
+        else await refresh();
+        get("notice").textContent = outcomes[result.outcome] ?? (response.ok ? message : result.detail ?? "本機操作未完成。");
+      } catch {
+        get("notice").textContent = "暫時無法使用本機巡檢。";
+      } finally {
+        busy = false;
+        for (const button of document.querySelectorAll("button")) button.disabled = false;
+      }
+    }
+
+    get("scan").onclick = () => act("scan", {}, "已巡檢三筆合成帳單。");
+    get("reset").onclick = () => act("reset", {}, "已重置 M1 demo。");
+    get("approve").onclick = () => act(`confirmations/${inspection.confirmation_id}/approve`, { actor: "holder" }, "");
+    refresh().catch(() => { get("notice").textContent = "暫時無法讀取本機巡檢。"; });
+  </script>
+</body>
+</html>

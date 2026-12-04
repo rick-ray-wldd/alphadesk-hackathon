@@ -1,0 +1,32 @@
+{
+  "台積電這季 EPS 會超預期嗎？客戶在問": {
+    "plan": {"tickers": ["2330"]},
+    "draft": {
+      "coverage": "partial",
+      "claims": [{"ref": "R05", "value": "29.43", "source": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockFinancialStatements&data_id=2330"}],
+      "comparisons": [],
+      "background": []
+    }
+  },
+  "AVGO 最近兩季營收怎麼變化？也想知道客製 ASIC 的產業背景。": {
+    "plan": {"tickers": ["AVGO"]},
+    "draft": {
+      "coverage": "supported",
+      "claims": [
+        {"ref": "R01", "value": "29591000000", "source": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json"},
+        {"ref": "R06", "value": "22187000000", "source": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json"}
+      ],
+      "comparisons": [{"left": "R01", "right": "R06", "relation": "above"}],
+      "background": ["OR28"]
+    }
+  },
+  "可插拔光模組和 CPO 在供應鏈上有什麼差別？": {
+    "plan": {"tickers": []},
+    "draft": {
+      "coverage": "supported",
+      "claims": [],
+      "comparisons": [],
+      "background": ["OR09"]
+    }
+  }
+}

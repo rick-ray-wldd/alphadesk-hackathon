@@ -1,0 +1,222 @@
+{
+  "ticker": "2454",
+  "fetched_at": "2026-12-03T09:11:12.382000Z",
+  "facts": [
+    {
+      "metric": "revenue",
+      "label": "單季營收",
+      "value": "168057788000",
+      "unit": "TWD",
+      "period": "2026-09-30",
+      "source": "FinMind 台灣財報",
+      "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockFinancialStatements&data_id=2454"
+    },
+    {
+      "metric": "grossProfit",
+      "label": "單季毛利",
+      "value": "77848388000",
+      "unit": "TWD",
+      "period": "2026-09-30",
+      "source": "FinMind 台灣財報",
+      "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockFinancialStatements&data_id=2454"
+    },
+    {
+      "metric": "opIncome",
+      "label": "單季營業利益",
+      "value": "27102213000",
+      "unit": "TWD",
+      "period": "2026-09-30",
+      "source": "FinMind 台灣財報",
+      "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockFinancialStatements&data_id=2454"
+    },
+    {
+      "metric": "netIncome",
+      "label": "單季淨利",
+      "value": "27882349000",
+      "unit": "TWD",
+      "period": "2026-09-30",
+      "source": "FinMind 台灣財報",
+      "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockFinancialStatements&data_id=2454"
+    },
+    {
+      "metric": "epsDiluted",
+      "label": "單季稀釋每股盈餘",
+      "value": "17.5",
+      "unit": "TWD/股",
+      "period": "2026-09-30",
+      "source": "FinMind 台灣財報",
+      "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockFinancialStatements&data_id=2454"
+    },
+    {
+      "metric": "revenue",
+      "label": "單季營收",
+      "value": "152182611000",
+      "unit": "TWD",
+      "period": "2026-06-30",
+      "source": "FinMind 台灣財報",
+      "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockFinancialStatements&data_id=2454"
+    },
+    {
+      "metric": "grossProfit",
+      "label": "單季毛利",
+      "value": "70307616000",
+      "unit": "TWD",
+      "period": "2026-06-30",
+      "source": "FinMind 台灣財報",
+      "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockFinancialStatements&data_id=2454"
+    },
+    {
+      "metric": "opIncome",
+      "label": "單季營業利益",
+      "value": "22867781000",
+      "unit": "TWD",
+      "period": "2026-06-30",
+      "source": "FinMind 台灣財報",
+      "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockFinancialStatements&data_id=2454"
+    },
+    {
+      "metric": "netIncome",
+      "label": "單季淨利",
+      "value": "24334734000",
+      "unit": "TWD",
+      "period": "2026-06-30",
+      "source": "FinMind 台灣財報",
+      "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockFinancialStatements&data_id=2454"
+    },
+    {
+      "metric": "epsDiluted",
+      "label": "單季稀釋每股盈餘",
+      "value": "15.28",
+      "unit": "TWD/股",
+      "period": "2026-06-30",
+      "source": "FinMind 台灣財報",
+      "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockFinancialStatements&data_id=2454"
+    },
+    {
+      "metric": "revenue",
+      "label": "單季營收",
+      "value": "149150510000",
+      "unit": "TWD",
+      "period": "2026-03-31",
+      "source": "FinMind 台灣財報",
+      "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockFinancialStatements&data_id=2454"
+    },
+    {
+      "metric": "grossProfit",
+      "label": "單季毛利",
+      "value": "69055353000",
+      "unit": "TWD",
+      "period": "2026-03-31",
+      "source": "FinMind 台灣財報",
+      "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockFinancialStatements&data_id=2454"
+    },
+    {
+      "metric": "opIncome",
+      "label": "單季營業利益",
+      "value": "22890845000",
+      "unit": "TWD",
+      "period": "2026-03-31",
+      "source": "FinMind 台灣財報",
+      "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockFinancialStatements&data_id=2454"
+    },
+    {
+      "metric": "netIncome",
+      "label": "單季淨利",
+      "value": "24153980000",
+      "unit": "TWD",
+      "period": "2026-03-31",
+      "source": "FinMind 台灣財報",
+      "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockFinancialStatements&data_id=2454"
+    },
+    {
+      "metric": "epsDiluted",
+      "label": "單季稀釋每股盈餘",
+      "value": "15.17",
+      "unit": "TWD/股",
+      "period": "2026-03-31",
+      "source": "FinMind 台灣財報",
+      "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockFinancialStatements&data_id=2454"
+    },
+    {
+      "metric": "revenue",
+      "label": "單季營收",
+      "value": "150188010000",
+      "unit": "TWD",
+      "period": "2025-12-31",
+      "source": "FinMind 台灣財報",
+      "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockFinancialStatements&data_id=2454"
+    },
+    {
+      "metric": "grossProfit",
+      "label": "單季毛利",
+      "value": "69280908000",
+      "unit": "TWD",
+      "period": "2025-12-31",
+      "source": "FinMind 台灣財報",
+      "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockFinancialStatements&data_id=2454"
+    },
+    {
+      "metric": "opIncome",
+      "label": "單季營業利益",
+      "value": "21849926000",
+      "unit": "TWD",
+      "period": "2025-12-31",
+      "source": "FinMind 台灣財報",
+      "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockFinancialStatements&data_id=2454"
+    },
+    {
+      "metric": "netIncome",
+      "label": "單季淨利",
+      "value": "22925050000",
+      "unit": "TWD",
+      "period": "2025-12-31",
+      "source": "FinMind 台灣財報",
+      "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockFinancialStatements&data_id=2454"
+    },
+    {
+      "metric": "epsDiluted",
+      "label": "單季稀釋每股盈餘",
+      "value": "14.4",
+      "unit": "TWD/股",
+      "period": "2025-12-31",
+      "source": "FinMind 台灣財報",
+      "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockFinancialStatements&data_id=2454"
+    },
+    {
+      "metric": "monthlyRevenue",
+      "label": "月營收",
+      "value": "55025656000",
+      "unit": "TWD",
+      "period": "2026-10",
+      "source": "FinMind 台灣月營收",
+      "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockMonthRevenue&data_id=2454"
+    },
+    {
+      "metric": "monthlyRevenue",
+      "label": "月營收",
+      "value": "55399497000",
+      "unit": "TWD",
+      "period": "2026-09",
+      "source": "FinMind 台灣月營收",
+      "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockMonthRevenue&data_id=2454"
+    },
+    {
+      "metric": "monthlyRevenue",
+      "label": "月營收",
+      "value": "64183361000",
+      "unit": "TWD",
+      "period": "2026-08",
+      "source": "FinMind 台灣月營收",
+      "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockMonthRevenue&data_id=2454"
+    },
+    {
+      "metric": "close",
+      "label": "最近可得收盤價",
+      "value": "3995",
+      "unit": "TWD/股",
+      "period": "2026-12-03",
+      "source": "Yahoo Finance 歷史收盤價",
+      "url": "https://finance.yahoo.com/quote/2454.TW/history/"
+    }
+  ]
+}

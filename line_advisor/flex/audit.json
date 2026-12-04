@@ -1,0 +1,56 @@
+{
+  "type": "flex",
+  "altText": "研究案件稽核收據",
+  "contents": {
+    "type": "bubble",
+    "body": {
+      "type": "box",
+      "layout": "vertical",
+      "spacing": "md",
+      "contents": [
+        {
+          "type": "text",
+          "text": "研究案件稽核",
+          "weight": "bold",
+          "size": "xl",
+          "wrap": true,
+          "color": "#164B3B"
+        },
+        {
+          "type": "text",
+          "text": "${topic}",
+          "weight": "bold",
+          "wrap": true
+        },
+        {
+          "type": "text",
+          "text": "${details}",
+          "wrap": true
+        },
+        {
+          "type": "text",
+          "text": "收據指紋 ${fingerprint}",
+          "size": "sm",
+          "wrap": true,
+          "color": "#4C6157"
+        }
+      ]
+    },
+    "footer": {
+      "type": "box",
+      "layout": "vertical",
+      "contents": [
+        {
+          "type": "button",
+          "style": "primary",
+          "color": "#164B3B",
+          "action": {
+            "type": "uri",
+            "label": "開啟稽核時間軸",
+            "uri": "${audit_url}"
+          }
+        }
+      ]
+    }
+  }
+}

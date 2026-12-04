@@ -1,0 +1,231 @@
+{
+  "ticker": "NVDA",
+  "fetched_at": "2026-12-03T09:11:12.516000Z",
+  "facts": [
+    {
+      "metric": "revenue",
+      "label": "單季營收",
+      "value": "96221000000",
+      "unit": "USD",
+      "period": "2026-07-26",
+      "source": "SEC EDGAR XBRL 財報",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+    },
+    {
+      "metric": "grossProfit",
+      "label": "單季毛利",
+      "value": "72142000000",
+      "unit": "USD",
+      "period": "2026-07-26",
+      "source": "SEC EDGAR XBRL 財報",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+    },
+    {
+      "metric": "opIncome",
+      "label": "單季營業利益",
+      "value": "63734000000",
+      "unit": "USD",
+      "period": "2026-07-26",
+      "source": "SEC EDGAR XBRL 財報",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+    },
+    {
+      "metric": "netIncome",
+      "label": "單季淨利",
+      "value": "59688000000",
+      "unit": "USD",
+      "period": "2026-07-26",
+      "source": "SEC EDGAR XBRL 財報",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+    },
+    {
+      "metric": "epsDiluted",
+      "label": "單季稀釋每股盈餘",
+      "value": "2.46",
+      "unit": "USD/股",
+      "period": "2026-07-26",
+      "source": "SEC EDGAR XBRL 財報",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+    },
+    {
+      "metric": "revenue",
+      "label": "單季營收",
+      "value": "81615000000",
+      "unit": "USD",
+      "period": "2026-04-26",
+      "source": "SEC EDGAR XBRL 財報",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+    },
+    {
+      "metric": "grossProfit",
+      "label": "單季毛利",
+      "value": "61157000000",
+      "unit": "USD",
+      "period": "2026-04-26",
+      "source": "SEC EDGAR XBRL 財報",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+    },
+    {
+      "metric": "opIncome",
+      "label": "單季營業利益",
+      "value": "53536000000",
+      "unit": "USD",
+      "period": "2026-04-26",
+      "source": "SEC EDGAR XBRL 財報",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+    },
+    {
+      "metric": "netIncome",
+      "label": "單季淨利",
+      "value": "58321000000",
+      "unit": "USD",
+      "period": "2026-04-26",
+      "source": "SEC EDGAR XBRL 財報",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+    },
+    {
+      "metric": "epsDiluted",
+      "label": "單季稀釋每股盈餘",
+      "value": "2.39",
+      "unit": "USD/股",
+      "period": "2026-04-26",
+      "source": "SEC EDGAR XBRL 財報",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+    },
+    {
+      "metric": "revenue",
+      "label": "單季營收",
+      "value": "68127000000",
+      "unit": "USD",
+      "period": "2026-01-25",
+      "source": "SEC EDGAR XBRL 財報，經 Domain Alpha 轉換為單季",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+    },
+    {
+      "metric": "grossProfit",
+      "label": "單季毛利",
+      "value": "51093000000",
+      "unit": "USD",
+      "period": "2026-01-25",
+      "source": "SEC EDGAR XBRL 財報，經 Domain Alpha 轉換為單季",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+    },
+    {
+      "metric": "opIncome",
+      "label": "單季營業利益",
+      "value": "44299000000",
+      "unit": "USD",
+      "period": "2026-01-25",
+      "source": "SEC EDGAR XBRL 財報，經 Domain Alpha 轉換為單季",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+    },
+    {
+      "metric": "netIncome",
+      "label": "單季淨利",
+      "value": "42960000000",
+      "unit": "USD",
+      "period": "2026-01-25",
+      "source": "SEC EDGAR XBRL 財報，經 Domain Alpha 轉換為單季",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+    },
+    {
+      "metric": "epsDiluted",
+      "label": "單季稀釋每股盈餘",
+      "value": "1.7600000000000002",
+      "unit": "USD/股",
+      "period": "2026-01-25",
+      "source": "SEC EDGAR XBRL 財報",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+    },
+    {
+      "metric": "revenue",
+      "label": "單季營收",
+      "value": "57006000000",
+      "unit": "USD",
+      "period": "2025-10-26",
+      "source": "SEC EDGAR XBRL 財報",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+    },
+    {
+      "metric": "grossProfit",
+      "label": "單季毛利",
+      "value": "41849000000",
+      "unit": "USD",
+      "period": "2025-10-26",
+      "source": "SEC EDGAR XBRL 財報",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+    },
+    {
+      "metric": "opIncome",
+      "label": "單季營業利益",
+      "value": "36010000000",
+      "unit": "USD",
+      "period": "2025-10-26",
+      "source": "SEC EDGAR XBRL 財報",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+    },
+    {
+      "metric": "netIncome",
+      "label": "單季淨利",
+      "value": "31910000000",
+      "unit": "USD",
+      "period": "2025-10-26",
+      "source": "SEC EDGAR XBRL 財報",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+    },
+    {
+      "metric": "epsDiluted",
+      "label": "單季稀釋每股盈餘",
+      "value": "1.3",
+      "unit": "USD/股",
+      "period": "2025-10-26",
+      "source": "SEC EDGAR XBRL 財報",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+    },
+    {
+      "metric": "close",
+      "label": "最近可得收盤價",
+      "value": "151.72000122070312",
+      "unit": "USD/股",
+      "period": "2026-12-02",
+      "source": "Yahoo Finance 歷史收盤價",
+      "url": "https://finance.yahoo.com/quote/NVDA/history/"
+    },
+    {
+      "metric": "consensusEps",
+      "label": "分析師季度 EPS 共識",
+      "value": "2.87",
+      "unit": "USD/股",
+      "period": "2027-01",
+      "source": "Nasdaq／Zacks 分析師共識",
+      "url": "https://www.nasdaq.com/market-activity/stocks/nvda/earnings"
+    },
+    {
+      "metric": "consensusEps",
+      "label": "分析師季度 EPS 共識",
+      "value": "3.31",
+      "unit": "USD/股",
+      "period": "2027-04",
+      "source": "Nasdaq／Zacks 分析師共識",
+      "url": "https://www.nasdaq.com/market-activity/stocks/nvda/earnings"
+    },
+    {
+      "metric": "consensusEps",
+      "label": "分析師季度 EPS 共識",
+      "value": "3.82",
+      "unit": "USD/股",
+      "period": "2027-07",
+      "source": "Nasdaq／Zacks 分析師共識",
+      "url": "https://www.nasdaq.com/market-activity/stocks/nvda/earnings"
+    },
+    {
+      "metric": "consensusEps",
+      "label": "分析師季度 EPS 共識",
+      "value": "4.39",
+      "unit": "USD/股",
+      "period": "2027-10",
+      "source": "Nasdaq／Zacks 分析師共識",
+      "url": "https://www.nasdaq.com/market-activity/stocks/nvda/earnings"
+    }
+  ]
+}

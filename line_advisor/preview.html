@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LINE 理專研究助手｜離線重播</title>
+<style>
+  :root{color-scheme:light;--ink:#152f27;--green:#15523e;--muted:#476055;--line:#d4e2d7;--white:#fffefa;font:16px/1.55 system-ui,sans-serif}
+  *{box-sizing:border-box} body{margin:0;background:#edf3ee;color:var(--ink)} h1,h2,p{margin:0}
+  main{width:min(1100px,calc(100% - 32px));margin:24px auto} h1{font-size:clamp(1.6rem,5vw,2.5rem);line-height:1.12;letter-spacing:-.045em}
+  header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;background:var(--ink);padding:22px 25px;border-radius:15px;color:white}
+  header p{color:#d0ead7;font-size:.92rem}.grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:14px;margin-top:14px;align-items:start}
+  section{min-width:0;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:16px}.panel-title{font-size:1.07rem;margin-bottom:9px}
+  form{display:grid;grid-template-columns:1fr auto;gap:7px}.wide{grid-column:1/-1}.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+  textarea,button,.link{padding:8px 11px;min-height:41px;border:1px solid var(--line);border-radius:8px;background:var(--white);font:inherit;color:var(--ink);min-width:0}
+  textarea{resize:vertical;line-height:1.35} form button{align-self:end}
+  button,.link{cursor:pointer;font-weight:670;font-size:.88rem}.primary{background:var(--green);color:#fff;border-color:var(--green)} .link{display:inline-flex;align-items:center;line-height:1.2;text-decoration:none}
+  button:disabled{opacity:.55;cursor:wait} :focus-visible{outline:3px solid #8b6427;outline-offset:2px}
+  #status{min-height:1.6rem;margin-top:6px;color:var(--muted);font-size:.88rem}.stream{display:grid;gap:9px;max-height:540px;overflow:auto;margin-top:10px;padding:1px 5px 1px 1px}
+  .card{background:#f5faf5;border:1px solid var(--line);border-radius:10px;padding:12px;overflow-wrap:anywhere}.card p+p{margin-top:4px}.title{font-size:1.13rem;font-weight:800;color:var(--green)}.bold{font-weight:750}
+  .small,.empty{font-size:.88rem;color:var(--muted)}.preline{white-space:pre-line}.count{font-size:.84rem;color:var(--muted)}
+  .card-link{display:block;color:var(--green);margin-top:6px}.align-end{text-align:end}
+  .flex-columns{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:7px;margin:5px 0 9px}
+  .flex-columns>*{border:1px solid var(--line);border-radius:6px;padding:5px;min-width:0}
+  .carousel{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(225px,75%);gap:8px;overflow-x:auto;scroll-snap-type:x mandatory}
+  .carousel>*{scroll-snap-align:start}
+  @media(max-width:760px){main{margin:12px auto}.grid{grid-template-columns:1fr}header{padding:16px}section{padding:12px}}
+</style>
+<main>
+  <header><h1>LINE 理專研究助手</h1><p>本機離線重播 · 合成資料</p></header>
+  <div class="grid">
+    <section aria-labelledby="advisor-title">
+      <h2 class="panel-title" id="advisor-title">理專對話</h2>
+      <form id="ask"><label class="wide" for="question">研究訊息</label><textarea id="question" maxlength="300" rows="2" required>台積電這季 EPS 會超預期嗎？客戶在問</textarea><button class="primary">傳送研究問題</button></form>
+      <nav class="actions" aria-label="Rich menu 預覽">
+        <button type="button" data-menu="research">研究個股</button>
+        <button type="button" data-menu="pending">待確認</button>
+        <button type="button" data-menu="audit">收據紀錄</button>
+        <button type="button" id="voice-demo" hidden>錄音示範</button>
+        <button type="button" id="voice-2330" hidden>2330 語音示範</button>
+        <button type="button" id="meeting-2330" hidden>2330 法說會錄音示範</button>
+      </nav>
+      <p id="status" role="status"></p>
+      <div class="stream" id="replies" aria-label="理專 LINE 回覆"></div>
+    </section>
+    <section aria-labelledby="customer-title">
+      <h2 class="panel-title" id="customer-title">模擬客戶（Ray）</h2>
+      <p class="count" id="count">0 則模擬推播</p>
+      <div class="stream" id="pushes" aria-label="客戶 LINE 推播"></div>
+    </section>
+  </div>
+</main>
+<script>
+  const get = (id) => document.getElementById(id);
+  let busy = false;
+  function flexPart(part) {
+    if (part.type === 'button') {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = part.action.label;
+      button.onclick = () => send('postback', part.action.data);
+      return button;
+    }
+    if (part.type === 'box') {
+      const box = document.createElement('div');
+      if (part.layout === 'horizontal') box.className = 'flex-columns';
+      box.append(...part.contents.map(flexPart));
+      return box;
+    }
+    const link = part.action?.type === 'uri';
+    const line = document.createElement(link ? 'a' : 'p');
+    line.textContent = part.text;
+    line.className = `preline ${part.size === 'xl' ? 'title' : part.weight === 'bold' ? 'bold' : part.size === 'sm' ? 'small' : ''}`;
+    if (part.color && /^#[0-9a-f]{6}$/i.test(part.color)) line.style.color = part.color;
+    if (link) {
+      line.href = new URL(part.action.uri).href;
+      line.target = '_blank';
+      line.rel = 'noopener noreferrer';
+      line.classList.add('card-link');
+    }
+    if (part.align === 'end') line.classList.add('align-end');
+    return line;
+  }
+  function messageView(message) {
+    const card = document.createElement('article');
+    card.className = 'card';
+    const quick = (parent) => {
+      for (const {action} of message.quickReply?.items ?? []) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = action.label;
+        button.onclick = () => action.type === 'message' ? send('question', action.text) : send('postback', action.data);
+        parent.append(button);
+      }
+    };
+    if (message.type === 'text') {
+      const body = document.createElement('p');
+      body.className = 'preline';
+      body.textContent = message.text;
+      card.append(body);
+      quick(card);
+      return card;
+    }
+    card.setAttribute('aria-label', message.altText);
+    if (message.contents.type === 'carousel') {
+      card.classList.add('carousel');
+      card.append(...message.contents.contents.map(bubble => messageView({type:'flex', altText:bubble.body.contents[0].text, contents:bubble})));
+      return card;
+    }
+    card.append(...message.contents.body.contents.map(flexPart));
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    for (const part of message.contents.footer?.contents ?? []) {
+      const action = part.action;
+      if (action.type === 'uri') {
+        const link = document.createElement('a');
+        const url = new URL(action.uri);
+        link.href = url.href;
+        link.className = 'link';
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = action.label;
+        actions.append(link);
+      } else {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'primary';
+        button.textContent = action.label;
+        button.onclick = () => send('postback', action.data);
+        actions.append(button);
+      }
+    }
+    card.append(actions);
+    quick(actions);
+    return card;
+  }
+  async function readMessages() {
+    const response = await fetch('/offline/messages');
+    if (!response.ok) throw new Error();
+    const transcript = await response.json();
+    for (const stream of ['replies', 'pushes']) {
+      const panel = get(stream);
+      const items = transcript[stream];
+      if (items.length) panel.replaceChildren(...[...items].reverse().map(messageView));
+      else {
+        const empty = document.createElement('p');
+        empty.className = 'empty';
+        empty.textContent = stream === 'pushes' ? '等待理專核准後的推播。' : '傳送研究問題後，回覆會出現在這裡。';
+        panel.replaceChildren(empty);
+      }
+    }
+    get('count').textContent = `${transcript.pushes.length} 則模擬推播`;
+  }
+  async function send(event, data) {
+    if (busy) return;
+    busy = true;
+    for (const button of document.querySelectorAll('button')) button.disabled = true;
+    try {
+      const envelope = await fetch('/offline/envelope', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event,data})});
+      if (!envelope.ok) throw new Error();
+      const packet = await envelope.json();
+      const webhook = await fetch('/line/webhook', {
+        method:'POST',headers:{'Content-Type':'application/json','X-Line-Signature':packet.signature},body:packet.body
+      });
+      if (!webhook.ok) throw new Error();
+      await readMessages();
+      get('status').textContent = '假 LINE 事件已由 webhook 處理。';
+    } catch {
+      get('status').textContent = '本機重播未完成，請檢查預覽服務。';
+    } finally {
+      busy = false;
+      for (const button of document.querySelectorAll('button')) button.disabled = false;
+    }
+  }
+  get('ask').onsubmit = (event) => { event.preventDefault(); send('question',get('question').value); };
+  for (const button of document.querySelectorAll('[data-menu]')) {
+    button.onclick = () => send('postback', `op=${button.dataset.menu}`);
+  }
+  get('voice-demo').onclick = () => send('audio', '');
+  fetch('/offline/capabilities').then(response => response.json()).then(config => {
+    get('voice-demo').hidden = !config.voice_demo;
+    for (const [index, id] of ['voice-2330','meeting-2330'].entries()) {
+      const fixture = config.tsmc_voice_fixtures?.[index];
+      get(id).hidden = !fixture;
+      if (fixture) get(id).onclick = () => send('audio', fixture);
+    }
+  }).catch(() => {});
+  readMessages().catch(() => { get('status').textContent = '無法讀取本機預覽。'; });
+</script>
+</html>

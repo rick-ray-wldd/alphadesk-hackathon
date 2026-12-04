@@ -1,0 +1,11 @@
+{
+  "size": {"width": 2500, "height": 843},
+  "selected": false,
+  "name": "理專研究助手",
+  "chatBarText": "理專研究",
+  "areas": [
+    {"bounds": {"x": 0, "y": 0, "width": 833, "height": 843}, "action": {"type": "postback", "label": "研究個股", "data": "op=research"}},
+    {"bounds": {"x": 833, "y": 0, "width": 833, "height": 843}, "action": {"type": "postback", "label": "待確認", "data": "op=pending"}},
+    {"bounds": {"x": 1666, "y": 0, "width": 834, "height": 843}, "action": {"type": "postback", "label": "收據紀錄", "data": "op=audit"}}
+  ]
+}

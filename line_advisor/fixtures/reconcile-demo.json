@@ -1,0 +1,38 @@
+{
+  "ticker": "AVGO",
+  "clock": "2026-12-03T13:00:00Z",
+  "question": "AVGO 2027 年 1 月季末的 EPS 共識是多少？",
+  "forecast": {
+    "ticker": "AVGO",
+    "fetched_at": "2026-12-03T09:11:13.606Z",
+    "facts": [
+      {
+        "metric": "consensusEps",
+        "label": "分析師季度 EPS 共識",
+        "value": "3.66",
+        "unit": "USD/股",
+        "period": "2027-01",
+        "source": "Nasdaq／Zacks 分析師共識",
+        "url": "https://www.nasdaq.com/market-activity/stocks/avgo/earnings"
+      }
+    ]
+  },
+  "recording": {
+    "plan": {"tickers": ["AVGO"]},
+    "draft": {
+      "coverage": "supported",
+      "claims": [{"ref": "R01", "value": "3.66", "source": "https://www.nasdaq.com/market-activity/stocks/avgo/earnings"}],
+      "comparisons": [],
+      "background": []
+    }
+  },
+  "release": {
+    "ym": "2027-01",
+    "dateReported": "2027-03-04",
+    "actual": 4,
+    "consensus": 3.66,
+    "surprisePct": null
+  },
+  "first_history_year": 2023,
+  "revenue_history": [100, 104, 108, 120, 111, 115, 125, 133, 127, 136, 144, 152, 150, 167, 179, 188]
+}

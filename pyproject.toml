@@ -1,0 +1,11 @@
+[project]
+name = "fintech-hackathon"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["fastapi>=0.115,<1", "uvicorn>=0.34,<1"]
+
+[dependency-groups]
+dev = ["httpx==0.28.1"]
+
+[tool.uv]
+package = false
