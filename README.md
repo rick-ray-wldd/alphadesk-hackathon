@@ -1,6 +1,27 @@
+# AlphaDesk｜銀行內部的 AI 理專代理
+
+**一般 AI 給你答案；AlphaDesk 給你可以負責的答案。**
+把你手上的獨家資料，一鍵變成立刻看得出「預期差」在哪裡的個股報告。
+
+## Demo：加 LINE 好友直接試用
+
+<img src="docs/assets/alphadesk-line-qr.png" alt="AlphaDesk LINE 加好友 QR code" width="260">
+
+- 掃描 QR code 或開啟 https://line.me/R/ti/p/@712emcab 加好友
+- 在對話輸入「選單」或「2330」開始（台積電 2330 示範路徑）
+- 競賽原型・示範資料・資料在本地端處理・不給目標價
+
+## 一頁簡報
+
+[AlphaDesk-one-page-pitch.pdf](docs/AlphaDesk-one-page-pitch.pdf)
+
+![AlphaDesk 一頁簡報](docs/assets/pitch-v3.1.png)
+
+---
+
 # 臺大 × 華南金融科技黑客松（2026-12-04）
 
-隊伍「Wabba Lubba Dub Dub」。Slack：2-金融黑客松（AWS／主題／架構三串）。
+隊伍「Wabba Lubba Dub Dub」。
 規範：只用模擬資料；不放任何憑證、Access Code、Kiro 兌換碼、個資或交易資料。
 
 ## M4 本機 demo
